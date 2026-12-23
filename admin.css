@@ -114,7 +114,7 @@ input[type=file] { padding: .45rem; background: #fcfbfd; }
 .nav-item.active, .nav-item:hover { background: #efeaf3; color: var(--ink); }
 
 .view-root { grid-area: main; padding: 1.75rem 2rem; max-width: 1000px; }
-.view-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; }
+.view-head { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; }
 .view-head h2 { margin: 0; font-size: 1.6rem; }
 
 /* ---- 卡片 ---- */
@@ -241,3 +241,5 @@ input[type=file] { padding: .45rem; background: #fcfbfd; }
   background-size: .25rem .25rem; background-repeat: no-repeat;
 }
 #exportMsg { margin-right: .5rem; font-size: .85rem; }
+.export-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .35rem; }
+.export-bar input[type="date"] { font: inherit; font-size: .85rem; padding: .3rem .4rem; max-width: 9.5rem; }

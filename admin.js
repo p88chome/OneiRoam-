@@ -202,7 +202,8 @@ async function renderOrders() {
   if (error) { viewRoot().innerHTML = `<p class="err">讀取失敗：${esc(error.message)}</p>`; return; }
   viewRoot().innerHTML = `
     <div class="view-head"><h2>訂單管理</h2>
-      <span><span id="exportMsg" class="muted" role="status"></span>
+      <span class="export-bar"><span id="exportMsg" class="muted" role="status"></span>
+      <input type="date" id="exportFrom" aria-label="匯出起日"> ～ <input type="date" id="exportTo" aria-label="匯出迄日">
       <button id="exportBtn" class="btn">匯出 Excel</button></span></div>
     <div class="card">
       <table class="data-table">
@@ -349,22 +350,34 @@ async function renderDiscounts() {
   });
 }
 
-// 匯出全部訂單（不受列表 200 筆限制）成 .xlsx；格式見 order-export.js
+// 匯出訂單（不受列表 200 筆限制）成 .xlsx；格式見 order-export.js
+// 日期區間以台灣時間的「整天」計：起日 00:00 ～ 迄日 23:59；沒填就不限
 async function exportOrders() {
   const btn = document.getElementById('exportBtn');
   const msg = document.getElementById('exportMsg');
+  const fromDay = document.getElementById('exportFrom').value;
+  const toDay = document.getElementById('exportTo').value;
+  if (fromDay && toDay && fromDay > toDay) { msg.textContent = '起日不能晚於迄日'; return; }
   btn.disabled = true; msg.textContent = '匯出中…';
   try {
     const all = [];
     for (let from = 0; ; from += 1000) {
-      const { data, error } = await sb.from('orders')
-        .select('order_no, name, phone, social, email, notes, total, pay_amount, payment_status, fulfillment_status, needs_review, discount_code, pay_bank, pay_no, pay_expire, created_at, order_items(name, size, qty)')
-        .order('created_at', { ascending: false }).range(from, from + 999);
+      let q = sb.from('orders')
+        .select('order_no, name, phone, social, email, notes, total, pay_amount, payment_status, fulfillment_status, needs_review, discount_code, pay_bank, pay_no, pay_expire, created_at, order_items(name, size, qty)');
+      if (fromDay) q = q.gte('created_at', `${fromDay}T00:00:00+08:00`);
+      if (toDay) {
+        const next = new Date(Date.parse(`${toDay}T00:00:00Z`) + 86400000).toISOString().slice(0, 10);
+        q = q.lt('created_at', `${next}T00:00:00+08:00`);
+      }
+      const { data, error } = await q.order('created_at', { ascending: false }).range(from, from + 999);
       if (error) throw error;
       all.push(...data);
       if (data.length < 1000) break;
     }
-    const day = window.orderExport.taipeiTime(new Date().toISOString()).slice(0, 10).replace(/-/g, '');
+    if (!all.length) { msg.textContent = '這段期間沒有訂單'; return; }
+    const day = (fromDay || toDay)
+      ? `${(fromDay || 'start').replace(/-/g, '')}-${(toDay || 'now').replace(/-/g, '')}`
+      : window.orderExport.taipeiTime(new Date().toISOString()).slice(0, 10).replace(/-/g, '');
     const blob = new Blob([window.orderExport.makeXlsx('訂單', window.orderExport.orderRows(all))],
       { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
     const a = document.createElement('a');
