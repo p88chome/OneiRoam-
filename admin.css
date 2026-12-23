@@ -242,4 +242,5 @@ input[type=file] { padding: .45rem; background: #fcfbfd; }
 }
 #exportMsg { margin-right: .5rem; font-size: .85rem; }
 .export-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .35rem; }
-.export-bar input[type="date"] { font: inherit; font-size: .85rem; padding: .3rem .4rem; max-width: 9.5rem; }
+.order-range { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-bottom: .8rem; font-size: .85rem; }
+.order-range input[type="date"] { font: inherit; padding: .3rem .4rem; max-width: 9.5rem; }

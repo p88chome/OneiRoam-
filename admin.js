@@ -195,16 +195,34 @@ function orderActionHtml(o) {
     : `<button class="btn btn-sm btn-danger" disabled title="${esc(d.reason)}">刪除</button>`;
 }
 
+// 訂單日期區間（台灣時間整天：起日 00:00 ～ 迄日 23:59；空＝不限）。列表與匯出共用
+const orderRange = { from: '', to: '' };
+function withOrderRange(q) {
+  if (orderRange.from) q = q.gte('created_at', `${orderRange.from}T00:00:00+08:00`);
+  if (orderRange.to) {
+    const next = new Date(Date.parse(`${orderRange.to}T00:00:00Z`) + 86400000).toISOString().slice(0, 10);
+    q = q.lt('created_at', `${next}T00:00:00+08:00`);
+  }
+  return q;
+}
+
 async function renderOrders() {
-  const { data: orders, error } = await sb.from('orders')
-    .select('id, order_no, name, phone, social, email, notes, total, pay_amount, payment_status, fulfillment_status, needs_review, discount_code, pay_bank, pay_no, pay_expire, created_at, order_items(name, size, price, qty)')
-    .order('created_at', { ascending: false }).limit(200);
+  const ranged = !!(orderRange.from || orderRange.to);
+  const { data: orders, error } = await withOrderRange(sb.from('orders')
+    .select('id, order_no, name, phone, social, email, notes, total, pay_amount, payment_status, fulfillment_status, needs_review, discount_code, pay_bank, pay_no, pay_expire, created_at, order_items(name, size, price, qty)'))
+    .order('created_at', { ascending: false }).limit(ranged ? 1000 : 200);
   if (error) { viewRoot().innerHTML = `<p class="err">讀取失敗：${esc(error.message)}</p>`; return; }
   viewRoot().innerHTML = `
     <div class="view-head"><h2>訂單管理</h2>
       <span class="export-bar"><span id="exportMsg" class="muted" role="status"></span>
-      <input type="date" id="exportFrom" aria-label="匯出起日"> ～ <input type="date" id="exportTo" aria-label="匯出迄日">
       <button id="exportBtn" class="btn">匯出 Excel</button></span></div>
+    <div class="order-range">
+      <input type="date" id="rangeFrom" aria-label="起日" value="${esc(orderRange.from)}"> ～
+      <input type="date" id="rangeTo" aria-label="迄日" value="${esc(orderRange.to)}">
+      ${ranged ? '<button id="rangeClear" class="btn btn-sm">全部</button>' : ''}
+      <span class="muted">${ranged ? `這段期間 ${orders.length} 筆${orders.length >= 1000 ? '（只列前 1000 筆，匯出不受限）' : ''}，匯出也只匯這段`
+        : `顯示最新 ${orders.length} 筆${orders.length >= 200 ? '（選日期看更早的）' : ''}`}</span>
+    </div>
     <div class="card">
       <table class="data-table">
         <thead><tr><th>訂單編號</th><th>客人</th><th>金額</th><th>付款</th><th>出貨</th><th>時間</th><th></th></tr></thead>
@@ -216,7 +234,7 @@ async function renderOrders() {
             <td><span class="badge badge-${esc(o.payment_status)}">${esc(PAY_STATUS_LABEL[o.payment_status] || o.payment_status)}</span>${
               o.needs_review ? '<br><span class="badge badge-review" title="金額不符、超賣、折扣碼超量或付款狀態異常，請看明細">⚠ 需核對</span>' : ''}</td>
             <td><span class="badge">${esc(FULFILL_LABEL[o.fulfillment_status] || o.fulfillment_status)}</span></td>
-            <td class="muted">${esc((o.created_at || '').slice(0, 16).replace('T', ' '))}</td>
+            <td class="muted">${esc(window.orderExport.taipeiTime(o.created_at))}</td>
             <td class="order-actions"><button class="btn btn-sm" data-detail="${esc(o.id)}">明細</button>
               ${o.fulfillment_status === 'unfulfilled'
               ? `<button class="btn btn-sm" data-ship="${esc(o.id)}">標記已出貨</button>` : ''}
@@ -238,6 +256,16 @@ async function renderOrders() {
       </table>
     </div>`;
   document.getElementById('exportBtn').onclick = exportOrders;
+  const rangeChanged = () => {
+    const f = document.getElementById('rangeFrom').value, t = document.getElementById('rangeTo').value;
+    if (f && t && f > t) { document.getElementById('exportMsg').textContent = '起日不能晚於迄日'; return; }
+    orderRange.from = f; orderRange.to = t;
+    renderOrders();
+  };
+  document.getElementById('rangeFrom').onchange = rangeChanged;
+  document.getElementById('rangeTo').onchange = rangeChanged;
+  const clr = document.getElementById('rangeClear');
+  if (clr) clr.onclick = () => { orderRange.from = orderRange.to = ''; renderOrders(); };
   viewRoot().querySelectorAll('[data-detail]').forEach(b => b.onclick = () => {
     const row = viewRoot().querySelector(`[data-detail-row="${b.dataset.detail}"]`);
     row.style.display = row.style.display === 'none' ? '' : 'none';
@@ -350,26 +378,18 @@ async function renderDiscounts() {
   });
 }
 
-// 匯出訂單（不受列表 200 筆限制）成 .xlsx；格式見 order-export.js
-// 日期區間以台灣時間的「整天」計：起日 00:00 ～ 迄日 23:59；沒填就不限
+// 匯出訂單（不受列表筆數限制）成 .xlsx；格式見 order-export.js。依目前選的日期區間
 async function exportOrders() {
   const btn = document.getElementById('exportBtn');
   const msg = document.getElementById('exportMsg');
-  const fromDay = document.getElementById('exportFrom').value;
-  const toDay = document.getElementById('exportTo').value;
-  if (fromDay && toDay && fromDay > toDay) { msg.textContent = '起日不能晚於迄日'; return; }
+  const fromDay = orderRange.from, toDay = orderRange.to;
   btn.disabled = true; msg.textContent = '匯出中…';
   try {
     const all = [];
     for (let from = 0; ; from += 1000) {
-      let q = sb.from('orders')
-        .select('order_no, name, phone, social, email, notes, total, pay_amount, payment_status, fulfillment_status, needs_review, discount_code, pay_bank, pay_no, pay_expire, created_at, order_items(name, size, qty)');
-      if (fromDay) q = q.gte('created_at', `${fromDay}T00:00:00+08:00`);
-      if (toDay) {
-        const next = new Date(Date.parse(`${toDay}T00:00:00Z`) + 86400000).toISOString().slice(0, 10);
-        q = q.lt('created_at', `${next}T00:00:00+08:00`);
-      }
-      const { data, error } = await q.order('created_at', { ascending: false }).range(from, from + 999);
+      const { data, error } = await withOrderRange(sb.from('orders')
+        .select('order_no, name, phone, social, email, notes, total, pay_amount, payment_status, fulfillment_status, needs_review, discount_code, pay_bank, pay_no, pay_expire, created_at, order_items(name, size, qty)'))
+        .order('created_at', { ascending: false }).range(from, from + 999);
       if (error) throw error;
       all.push(...data);
       if (data.length < 1000) break;
