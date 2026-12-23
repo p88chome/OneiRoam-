@@ -151,6 +151,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     login.style.display = 'none'; area.style.display = '';
     document.getElementById('mEmail').textContent = session.user.email || '';
+    // 沒登入時下的單（Email 與本帳號已驗證 Email 相同）掛到本帳號；失敗不影響顯示
+    try { await sbClient.rpc('claim_guest_orders'); } catch { /* 0019 未套用 */ }
     const [{ data: os }, { data: profile }] = await Promise.all([
       sbClient.from('orders')
         .select('order_no, created_at, payment_status, fulfillment_status, amount_type, total, pay_amount, order_items(name, size, qty, price)')
