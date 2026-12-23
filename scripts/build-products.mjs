@@ -162,6 +162,18 @@ try {
   console.warn(`member.html not updated: ${err.message}`);
 }
 
+// 穿搭實驗室：主題換色＋商品清單（styling.js 讀 data/styling.json；圖片已鏡像到同網域，畫布存圖不會被 CORS 擋）
+try {
+  const stylingPage = await readFile('styling.html', 'utf8');
+  await writeFile('styling.html', applyTheme(withTexts(stylingPage), settings.theme));
+} catch (err) {
+  console.warn(`styling.html not updated: ${err.message}`);
+}
+await writeFile('data/styling.json', JSON.stringify(normalized.map(p => ({
+  id: p.id, category: p.category, status: p.status, price: p.price, full_price: p.full_price,
+  name_zh: p.name_zh, name_en: p.name_en, images: p.images, sizes: p.sizes, max_qty: p.max_qty,
+}))));
+
 // 商品獨立頁：每件商品各一頁（SEO／IG／LINE 可直連單品）
 let pageCount = 0;
 for (const p of normalized) {

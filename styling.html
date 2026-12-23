@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-TW" data-theme="default">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="OneiRoaM 夢游 — 穿搭實驗室：自由搭配夢游的衣服，存成圖片分享，整套加入購物車">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://ywzsjhaqgidgxnjmyyeg.supabase.co; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'">
+  <title>穿搭實驗室 — OneiRoaM</title>
+  <link rel="canonical" href="https://www.oneiroam.com/styling.html">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Noto+Sans+TC:wght@300;400;500&family=Noto+Serif+TC:ital,wght@0,300;1,300&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="styling.css">
+</head>
+<body data-lang="zh">
+
+  <!-- ===== LOADING SCREEN ===== -->
+  <div id="loader">
+    <div class="loader-inner">
+      <span class="loader-brand">OneiRoaM</span>
+      <span class="loader-sub" data-zh="夢游" data-en="Wander Through Dreams">夢游</span>
+      <div class="loader-line"></div>
+    </div>
+  </div>
+
+  <!-- ===== HEADER ===== -->
+  <header id="header">
+    <div class="header-inner">
+      <button class="hamburger" id="hamburger" aria-label="選單">
+        <span></span><span></span><span></span>
+      </button>
+      <a href="index.html" class="logo">
+        <span class="logo-brand">OneiRoaM</span>
+        <span class="logo-sub" data-zh="夢游" data-en="Wander Through Dreams">夢游</span>
+      </a>
+      <nav id="main-nav">
+        <a href="index.html#hero" data-zh="首頁" data-en="Home">首頁</a>
+        <div class="nav-drop">
+          <a href="index.html#collections" data-zh="獨立設計" data-en="Independent Design">獨立設計</a>
+          <div class="drop-menu">
+            <a href="index.html#collections" data-zh="澎袖" data-en="Puff Sleeves">澎袖</a>
+            <a href="index.html#collections" data-zh="領片" data-en="Collars">領片</a>
+            <a href="index.html#collections" data-zh="套裝" data-en="Sets">套裝</a>
+            <a href="index.html#collections" data-zh="上衣" data-en="Tops">上衣</a>
+            <a href="index.html#collections" data-zh="下著" data-en="Bottoms">下著</a>
+            <a href="index.html#collections" data-zh="其他配件" data-en="Accessories">其他配件</a>
+          </div>
+        </div>
+        <a href="select.html" data-zh="選品" data-en="Select Goods">選品</a>
+        <a href="styling.html" class="nav-active" data-zh="穿搭實驗室" data-en="Styling Lab">穿搭實驗室</a>
+        <a href="index.html#order" data-zh="購物須知" data-en="Shopping Guide">購物須知</a>
+        <a href="index.html#about" data-zh="關於夢游" data-en="About OneiRoaM">關於夢游</a>
+      </nav>
+      <button class="lang-toggle" id="langToggle" aria-label="語言切換">
+        <span class="l-zh active">中</span>
+        <span class="l-div">|</span>
+        <span class="l-en">EN</span>
+      </button>
+      <a href="member.html" class="member-link" aria-label="會員專區">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="22" height="22">
+          <circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/>
+        </svg>
+      </a>
+      <a href="order.html" class="cart-link" aria-label="訂單" id="cartLink">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="22" height="22">
+          <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+          <path d="M3 6h18M16 10a4 4 0 0 1-8 0"/>
+        </svg>
+        <span class="cart-badge" id="cartBadge" data-hide>0</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- Mobile Overlay Nav -->
+  <div class="mobile-overlay" id="mobileOverlay">
+    <nav class="mobile-nav">
+      <a href="index.html#hero" data-zh="首頁" data-en="Home">首頁</a>
+      <a href="index.html#collections" data-zh="獨立設計" data-en="Independent Design">獨立設計</a>
+      <div class="mobile-subnav">
+        <a href="index.html#collections" data-zh="澎袖" data-en="Puff Sleeves">澎袖</a>
+        <a href="index.html#collections" data-zh="領片" data-en="Collars">領片</a>
+        <a href="index.html#collections" data-zh="套裝" data-en="Sets">套裝</a>
+        <a href="index.html#collections" data-zh="上衣" data-en="Tops">上衣</a>
+        <a href="index.html#collections" data-zh="下著" data-en="Bottoms">下著</a>
+        <a href="index.html#collections" data-zh="其他配件" data-en="Accessories">其他配件</a>
+      </div>
+      <a href="select.html" data-zh="選品" data-en="Select Goods">選品</a>
+      <a href="styling.html" class="nav-active" data-zh="穿搭實驗室" data-en="Styling Lab">穿搭實驗室</a>
+      <a href="index.html#order" data-zh="購物須知" data-en="Shopping Guide">購物須知</a>
+      <a href="index.html#about" data-zh="關於夢游" data-en="About OneiRoaM">關於夢游</a>
+      <a href="member.html" data-zh="會員專區" data-en="My Account">會員專區</a>
+    </nav>
+    <div class="mobile-overlay-lang">
+      <button class="lang-toggle-mobile" id="langToggleMobile">
+        <span class="l-zh active">中</span>
+        <span class="l-div">|</span>
+        <span class="l-en">EN</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ===== STYLING LAB ===== -->
+  <main class="styling-page">
+    <section id="styling">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-label" data-zh="穿搭實驗室" data-en="Styling Lab">穿搭實驗室</p>
+          <h2 data-zh="搭一套妳的夢" data-en="Style Your Dream">搭一套妳的夢</h2>
+        </div>
+
+        <div class="styling-layout">
+          <div class="styling-preview">
+            <canvas id="lookCanvas" width="1080" height="1350" aria-label="穿搭卡預覽"></canvas>
+            <p class="styling-hint" data-zh="點卡片上的單品可以換照片" data-en="Tap an item on the card to change its photo">點卡片上的單品可以換照片</p>
+            <div class="styling-actions">
+              <button type="button" id="saveLook" class="styling-btn styling-btn-solid" data-zh="存成圖片" data-en="Save Image">存成圖片</button>
+              <button type="button" id="addLook" class="styling-btn styling-btn-solid" data-zh="整套加入購物車" data-en="Add Look to Cart">整套加入購物車</button>
+              <button type="button" id="copyLook" class="styling-btn" data-zh="複製分享連結" data-en="Copy Link">複製分享連結</button>
+              <button type="button" id="clearLook" class="styling-btn" data-zh="清空" data-en="Clear">清空</button>
+            </div>
+            <p id="lookMsg" class="styling-msg" role="status"></p>
+          </div>
+          <div id="slots" class="styling-slots">
+            <p class="styling-msg" data-zh="載入中…" data-en="Loading…">載入中…</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 整套加入購物車：逐件選尺寸 -->
+  <div id="lookDialog" class="look-dialog" data-hide role="dialog" aria-modal="true" aria-labelledby="lookDialogTitle">
+    <div class="look-dialog-box">
+      <h3 id="lookDialogTitle" data-zh="選擇尺寸" data-en="Choose Sizes">選擇尺寸</h3>
+      <div id="lookLines"></div>
+      <p id="lookDialogMsg" class="styling-msg" role="status"></p>
+      <div class="styling-actions">
+        <button type="button" id="lookCancel" class="styling-btn" data-zh="取消" data-en="Cancel">取消</button>
+        <button type="button" id="lookConfirm" class="styling-btn styling-btn-solid" data-zh="加入購物車" data-en="Add to Cart">加入購物車</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== FOOTER ===== -->
+  <footer id="footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="footer-logo-en">OneiRoaM</span>
+        <span class="footer-logo-zh" data-zh="夢游" data-en="Wander Through Dreams">夢游</span>
+      </div>
+      <nav class="footer-nav">
+        <a href="index.html#collections" data-zh="獨立設計" data-en="Independent Design">獨立設計</a>
+        <a href="select.html" data-zh="選品" data-en="Select Goods">選品</a>
+        <a href="styling.html" class="nav-active" data-zh="穿搭實驗室" data-en="Styling Lab">穿搭實驗室</a>
+        <a href="index.html#order" data-zh="購物須知" data-en="Shopping Guide">購物須知</a>
+        <a href="index.html#about" data-zh="關於夢游" data-en="About OneiRoaM">關於夢游</a>
+      </nav>
+      <div class="footer-social">
+        <a href="https://www.instagram.com/oneiroam?igsh=MW5rZGF3Z3BpNms2eQ==" aria-label="Instagram" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="20" height="20">
+            <rect x="2" y="2" width="20" height="20" rx="5"/>
+            <circle cx="12" cy="12" r="4"/>
+            <circle cx="17.5" cy="6.5" r="0.6" fill="currentColor" stroke="none"/>
+          </svg>
+        </a>
+        <a href="https://line.me/R/ti/p/@547hgbaz" aria-label="LINE" target="_blank" rel="noopener noreferrer">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><path d="M12 .999C5.926.999 1 5.4 1 10.827c0 4.73 4.195 8.687 9.866 9.44.384.083.907.253 1.04.581.119.298.078.764.038 1.065l-.168.994c-.051.297-.237 1.163 1.028.634 1.264-.528 6.817-4 9.297-6.855C23.22 14.851 24 12.928 24 10.827 24 5.4 18.075.999 12 .999zm-4.667 13.5H5.167a.833.833 0 0 1-.834-.833V9.499a.833.833 0 1 1 1.667 0v3.334h1.333a.833.833 0 1 1 0 1.666zm2.5-.833a.833.833 0 1 1-1.666 0V9.499a.833.833 0 1 1 1.666 0v4.167zm5.167 0a.833.833 0 0 1-.815-.658l-1.685-3.342v3.167a.833.833 0 1 1-1.667 0V9.499a.833.833 0 0 1 1.648-.174l1.685 3.342V9.499a.833.833 0 1 1 1.667 0v4.167a.833.833 0 0 1-.833.833zm3.667 0h-2.5a.833.833 0 0 1-.834-.833V9.499a.833.833 0 1 1 1.667 0v3.334h1.667a.833.833 0 1 1 0 1.666z"/></svg>
+        </a>
+      </div>
+      <p class="footer-copy" data-zh="© 2026 OneiRoaM. 保留所有權利。" data-en="© 2026 OneiRoaM. All rights reserved.">© 2026 OneiRoaM. 保留所有權利。</p>
+      <p class="footer-legal"><a href="privacy.html" data-zh="隱私權政策" data-en="Privacy Policy">隱私權政策</a></p>
+    </div>
+  </footer>
+
+  <script src="cart.js"></script>
+  <script src="styling-core.js"></script>
+  <script src="styling.js"></script>
+</body>
+</html>
