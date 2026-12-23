@@ -84,6 +84,9 @@ document.addEventListener('DOMContentLoaded', () => {
   let products = [];
   let look = {};
   const photoIdx = {};  // 商品 id → 卡片上用第幾張照片
+  const M = window.MannequinShapes;
+  let body = 'standard';
+  try { const b = localStorage.getItem('oneiRoamBody'); if (M.SHAPES[b]) body = b; } catch { /* 無痕模式 */ }
   const name = p => (currentLang === 'en' && p.name_en) || p.name_zh || p.id;
   const shownPrice = p => p.full_price || p.price;  // 有訂金制就顯示全額
   const photoOf = p => (p.images && p.images.length ? p.images[(photoIdx[p.id] || 0) % p.images.length] : '');
@@ -120,6 +123,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <button type="button" class="slot-item${p.status === 'sold_out' ? ' is-sold' : ''}" data-pick="${esc(p.id)}"
             aria-pressed="${look[slot.key] === p.id}">
             ${p.images && p.images[0] ? `<img src="${esc(p.images[0])}" alt="" loading="lazy">` : '<span class="slot-noimg"></span>'}
+            ${p.tryon ? `<em class="slot-tryon">${esc(t('試穿', 'Try on'))}</em>` : ''}
             <span>${esc(name(p))}</span>
             <span class="slot-price">NT$ ${esc(Number(shownPrice(p)).toLocaleString('en-US'))}${
               p.status === 'sold_out' ? ` · ${esc(t('售罄', 'Sold out'))}` : ''}</span>
@@ -158,6 +162,7 @@ document.addEventListener('DOMContentLoaded', () => {
     return s + '…';
   }
 
+  const STORAGE_PREFIX = 'https://ywzsjhaqgidgxnjmyyeg.supabase.co/storage/v1/object/public/product-images/';
   const SERIF = "'Cormorant Garamond', 'Noto Serif TC', Georgia, serif";
   const SANS = "'Noto Sans TC', -apple-system, sans-serif";
   let drawToken = 0;
@@ -166,8 +171,13 @@ document.addEventListener('DOMContentLoaded', () => {
   async function drawCard() {
     const token = ++drawToken;
     const items = S.lookItems(look, products);
-    const layout = S.cardLayout(items.length);
-    const imgs = await Promise.all(items.map(p => (photoOf(p) ? loadImg(photoOf(p)) : null)));
+    const shape = M.SHAPES[body];
+    const layers = S.tryonLayers(look, products, shape.widthScale);
+    const stage = S.stageLayout(items.length);
+    const [thumbImgs, layerImgs] = await Promise.all([
+      Promise.all(items.map(p => (photoOf(p) ? loadImg(photoOf(p)) : null))),
+      Promise.all(layers.map(l => loadImg(l.url))),
+    ]);
     try { await document.fonts.ready; } catch { /* 舊瀏覽器 */ }
     if (token !== drawToken) return;  // 已有更新的繪製
 
@@ -176,6 +186,7 @@ document.addEventListener('DOMContentLoaded', () => {
     ctx.fillStyle = css('--ivory-warm') || '#F6F1EC';
     ctx.fillRect(0, 0, w, h);
 
+    // 頁首
     ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = dark;
     ctx.font = `400 60px ${SERIF}`;
@@ -186,33 +197,54 @@ document.addEventListener('DOMContentLoaded', () => {
     ctx.textAlign = 'right';
     ctx.fillText(t('夢游 · 穿搭實驗室', 'Styling Lab'), w - pad, 90);
 
-    rects = layout;
+    // 舞台：柔光背景＋人台＋換裝圖層
+    const mq = stage.mannequin;
+    const glow = ctx.createRadialGradient(mq.x + 300 * mq.scale, photoY + photoH * 0.45, 40, mq.x + 300 * mq.scale, photoY + photoH * 0.45, photoH * 0.6);
+    glow.addColorStop(0, css('--ivory') || '#FAFAF7');
+    glow.addColorStop(1, 'rgba(250, 250, 247, 0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(pad, photoY, 680 - pad, photoH);
+    M.draw(ctx, body, mq.x, mq.y, mq.scale, {
+      fill: css('--ivory') || '#FAFAF7', shade: css('--blush-deep') || '#E0CDD5', edge: css('--dusty-rose') || '#C4A0A8',
+      seam: css('--blush-deep') || '#E0CDD5',
+    });
+    layers.forEach((l, i) => {
+      const img = layerImgs[i];
+      if (!img || !img.naturalWidth) return;
+      const lw = l.rect.w * mq.scale, lh = lw * img.naturalHeight / img.naturalWidth;
+      ctx.drawImage(img, mq.x + l.rect.x * mq.scale, mq.y + l.rect.y * mq.scale, lw, lh);
+    });
+
+    // 右側：選中單品的實拍小圖
+    rects = stage.thumbs;
     if (!items.length) {
-      ctx.strokeStyle = css('--blush-deep') || '#E0CDD5';
-      ctx.setLineDash([10, 10]);
-      ctx.strokeRect(pad, photoY, w - pad * 2, photoH);
-      ctx.setLineDash([]);
       ctx.fillStyle = mid;
       ctx.textAlign = 'center';
-      ctx.font = `300 36px ${SERIF}`;
-      ctx.fillText(t('從旁邊挑一件，開始搭配吧', 'Pick a piece to start styling'), w / 2, photoY + photoH / 2);
+      ctx.font = `300 34px ${SERIF}`;
+      const cx = 680 + (w - pad - 680) / 2;
+      ctx.fillText(t('挑一件衣服', 'Pick a piece'), cx, photoY + photoH / 2 - 10);
+      ctx.fillText(t('開始搭配吧', 'to start styling'), cx, photoY + photoH / 2 + 34);
     }
     items.forEach((p, i) => {
-      const r = layout[i], img = imgs[i];
+      const r = stage.thumbs[i], img = thumbImgs[i];
+      ctx.save();
+      ctx.shadowColor = 'rgba(42, 34, 32, 0.12)';
+      ctx.shadowBlur = 18;
+      ctx.shadowOffsetY = 6;
+      ctx.fillStyle = css('--white') || '#FFFFFF';
+      ctx.fillRect(r.x, r.y, r.w, r.h);
+      ctx.restore();
+      const inset = 8;
       ctx.save();
       ctx.beginPath();
-      if (ctx.roundRect) ctx.roundRect(r.x, r.y, r.w, r.h, 14); else ctx.rect(r.x, r.y, r.w, r.h);
+      ctx.rect(r.x + inset, r.y + inset, r.w - inset * 2, r.h - inset * 2);
       ctx.clip();
       if (img) {
-        const c = S.coverRect(img.naturalWidth, img.naturalHeight, r.w, r.h);
-        ctx.drawImage(img, c.sx, c.sy, c.sw, c.sh, r.x, r.y, r.w, r.h);
+        const c = S.coverRect(img.naturalWidth, img.naturalHeight, r.w - inset * 2, r.h - inset * 2);
+        ctx.drawImage(img, c.sx, c.sy, c.sw, c.sh, r.x + inset, r.y + inset, r.w - inset * 2, r.h - inset * 2);
       } else {
         ctx.fillStyle = css('--blush') || '#F2E8EC';
         ctx.fillRect(r.x, r.y, r.w, r.h);
-        ctx.fillStyle = mid;
-        ctx.textAlign = 'center';
-        ctx.font = `400 26px ${SANS}`;
-        ctx.fillText(fitText(name(p), r.w - 24), r.x + r.w / 2, r.y + r.h / 2);
       }
       ctx.restore();
     });
@@ -243,6 +275,19 @@ document.addEventListener('DOMContentLoaded', () => {
     ctx.fillStyle = mid;
     ctx.fillText('oneiroam.com', w - pad, h - 36);
   }
+
+  // 身形切換
+  const bodyBtns = [...document.querySelectorAll('[data-body]')];
+  function syncBodyBtns() {
+    bodyBtns.forEach(b => b.setAttribute('aria-checked', String(b.dataset.body === body)));
+  }
+  bodyBtns.forEach(b => b.addEventListener('click', () => {
+    body = b.dataset.body;
+    try { localStorage.setItem('oneiRoamBody', body); } catch { /* 無痕模式 */ }
+    syncBodyBtns();
+    drawCard();
+  }));
+  syncBodyBtns();
 
   // 點卡片上的單品 → 換下一張照片
   canvas.addEventListener('click', e => {
@@ -360,6 +405,9 @@ document.addEventListener('DOMContentLoaded', () => {
     .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(data => {
       products = Array.isArray(data) ? data.filter(p => p && p.id && p.status !== 'hidden') : [];
+      // 換裝圖只收同站 /media/ 或我們 Storage 的網址（build 已過濾，這裡再守一次）
+      const safe = u => /^\/media\/[A-Za-z0-9._\/-]+$/.test(u) || u.startsWith(STORAGE_PREFIX);
+      for (const p of products) p.tryon = p.tryon ? S.parseTryon({ [p.id]: p.tryon }, safe)[p.id] || null : null;
       if (!products.length) throw new Error('empty');
       look = S.parseLook(new URLSearchParams(location.search).get('look'), products);
       syncUrl();

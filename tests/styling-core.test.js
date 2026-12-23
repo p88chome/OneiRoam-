@@ -57,15 +57,44 @@ test('cartPlan：售罄略過；單一尺寸自動選好', () => {
   assert.deepStrictEqual(plan.lines.map(l => [l.product.id, l.size]), [['tee', ''], ['bag', 'F']]);
 });
 
-test('cardLayout：1 件滿版；多件主體在左、其餘直排在右', () => {
-  const one = S.cardLayout(1);
-  assert.strictEqual(one.length, 1);
-  const four = S.cardLayout(4);
-  assert.strictEqual(four.length, 4);
-  assert.ok(four[0].w > four[1].w);
-  assert.strictEqual(four[1].x, four[2].x);
-  assert.ok(four[3].y + four[3].h <= S.CARD.photoY + S.CARD.photoH + 0.01);
-  assert.deepStrictEqual(S.cardLayout(0), []);
+test('stageLayout：人台在左、縮圖在右直排、都在照片區內', () => {
+  const st = S.stageLayout(3);
+  assert.ok(st.mannequin.scale > 0);
+  assert.strictEqual(st.thumbs.length, 3);
+  const bottom = S.CARD.photoY + S.CARD.photoH + 0.01;
+  for (const r of st.thumbs) { assert.ok(r.x >= st.mannequin.x + 1); assert.ok(r.y + r.h <= bottom); }
+  assert.ok(st.mannequin.y + 1500 * st.mannequin.scale <= bottom);
+  assert.deepStrictEqual(S.stageLayout(0).thumbs, []);
+});
+
+test('parseTryon：只收安全網址與合理數字', () => {
+  const ok = u => u.startsWith('/media/');
+  const t = S.parseTryon(JSON.stringify({
+    a: { url: '/media/a.png', x: 100, y: 200, w: 400 },
+    b: { url: 'https://evil.example/x.png', x: 1, y: 1, w: 100 },
+    c: { url: '/media/c.png', x: 'NaN', y: 1, w: 100 },
+    d: { url: '/media/d.png', x: 1, y: 1, w: 99999 },
+    'bad id!': { url: '/media/e.png', x: 1, y: 1, w: 100 },
+  }), ok);
+  assert.deepStrictEqual(Object.keys(t), ['a']);
+  assert.deepStrictEqual(t.a, { url: '/media/a.png', x: 100, y: 200, w: 400 });
+  assert.deepStrictEqual(S.parseTryon('not json', ok), {});
+  assert.deepStrictEqual(S.parseTryon('[1,2]', ok), {});
+});
+
+test('tryonLayers：依圖層順序（下著→上衣→洋裝→領片→澎袖→配件）；身形左右縮放', () => {
+  const prods = [
+    { id: 'tee', category: 'top', tryon: { url: '/media/t.png', x: 200, y: 300, w: 200 } },
+    { id: 'pants', category: 'bottom', tryon: { url: '/media/p.png', x: 220, y: 600, w: 160 } },
+    { id: 'puff', category: 'puff', tryon: { url: '/media/u.png', x: 100, y: 250, w: 400 } },
+    { id: 'bag', category: 'accessory' },
+  ];
+  const look = { top: 'tee', bottom: 'pants', puff: 'puff', acc: 'bag' };
+  const std = S.tryonLayers(look, prods, 1);
+  assert.deepStrictEqual(std.map(l => l.product.id), ['pants', 'tee', 'puff']);
+  assert.deepStrictEqual(std[1].rect, { x: 200, y: 300, w: 200 });
+  const wide = S.tryonLayers(look, prods, 1.5);
+  assert.deepStrictEqual(wide[1].rect, { x: 150, y: 300, w: 300 });  // 以 x=300 為中心放大
 });
 
 test('coverRect：等比裁切置中', () => {

@@ -45,5 +45,39 @@
 @media (max-width: 860px) {
   .styling-page #styling { padding-top: 7rem; }
   .styling-layout { grid-template-columns: minmax(0, 1fr); gap: 1.8rem; }
-  .styling-preview { position: static; max-width: 420px; margin: 0 auto; width: 100%; }
+  .styling-preview { max-width: 420px; margin: 0 auto; width: 100%; }
+}
+
+/* 身形切換 */
+.body-toggle { display: flex; justify-content: center; gap: .3rem; margin-bottom: .7rem; }
+.body-toggle button {
+  font: inherit; font-size: .8rem; letter-spacing: .08em; cursor: pointer;
+  padding: .35rem .9rem; border-radius: 999px; border: 1px solid var(--blush-deep);
+  background: transparent; color: var(--text-mid);
+}
+.body-toggle button[aria-checked="true"] { background: var(--text-dark); border-color: var(--text-dark); color: var(--ivory); }
+
+/* 有換裝圖的單品 */
+.slot-item { position: relative; }
+.slot-tryon {
+  position: absolute; top: 6px; left: 6px; font-style: normal; font-size: .65rem; letter-spacing: .06em;
+  padding: .1rem .45rem; border-radius: 999px; background: rgba(42, 34, 32, .72); color: var(--ivory);
+}
+
+/* 手機：預覽卡固定在上方，操作鈕固定在底部 */
+@media (max-width: 860px) {
+  .styling-preview { position: sticky; top: 64px; z-index: 5; background: var(--ivory); padding: .5rem 0 .4rem; }
+  #lookCanvas { width: auto; max-width: 100%; max-height: 40vh; margin: 0 auto; }
+  .body-toggle { margin-bottom: .4rem; }
+  .styling-hint { display: none; }
+  .styling-actions {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; margin: 0;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem;
+    padding: .6rem 16px calc(.6rem + env(safe-area-inset-bottom));
+    background: var(--ivory); box-shadow: 0 -6px 24px rgba(42, 34, 32, .08);
+  }
+  .styling-actions #addLook { grid-column: 1 / -1; order: -1; }
+  .styling-actions .styling-btn { padding: .55rem .4rem; font-size: .8rem; }
+  .styling-page { padding-bottom: 7.5rem; }
+  .look-dialog .styling-actions { position: static; display: flex; box-shadow: none; padding: 0; background: none; }
 }

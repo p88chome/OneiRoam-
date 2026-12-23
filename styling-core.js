@@ -61,17 +61,46 @@
   // 穿搭卡 1080×1350（IG 直式貼文）
   const CARD = { w: 1080, h: 1350, pad: 40, gap: 16, photoY: 130, photoH: 960 };
 
-  // 照片格位置：1 件滿版；多件 → 主體在左 62%，其餘在右側直排
-  function cardLayout(n) {
-    if (!n) return [];
+  // 舞台：左邊人台（600×1500 座標縮放進照片區），右邊直排單品縮圖
+  const STAGE_SPLIT = 680;  // 人台區右緣
+  function stageLayout(n) {
     const { w, pad, gap, photoY: y, photoH: h } = CARD;
-    const inner = w - pad * 2;
-    if (n === 1) return [{ x: pad, y, w: inner, h }];
-    const mainW = Math.round(inner * 0.62);
-    const sideX = pad + mainW + gap, sideW = inner - mainW - gap;
-    const k = n - 1, sideH = (h - gap * (k - 1)) / k;
-    return [{ x: pad, y, w: mainW, h },
-      ...Array.from({ length: k }, (_, i) => ({ x: sideX, y: y + i * (sideH + gap), w: sideW, h: sideH }))];
+    const scale = h / 1500;
+    const mannequin = { x: pad + (STAGE_SPLIT - pad - 600 * scale) / 2, y, scale };
+    if (!n) return { mannequin, thumbs: [] };
+    const tx = STAGE_SPLIT + gap, tw = w - pad - tx;
+    const th = Math.min(tw * 1.25, (h - gap * (n - 1)) / n);
+    const top = y + (h - (th * n + gap * (n - 1))) / 2;
+    return { mannequin, thumbs: Array.from({ length: n }, (_, i) => ({ x: tx, y: top + i * (th + gap), w: tw, h: th })) };
+  }
+
+  // 後台存的換裝圖設定（settings.tryon）：{ 商品id: { url, x, y, w } }，座標為「標準」人台 600×1500
+  const ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
+  function parseTryon(raw, isSafeUrl) {
+    let o;
+    try { o = typeof raw === 'string' ? JSON.parse(raw || '{}') : raw; } catch { return {}; }
+    if (!o || typeof o !== 'object' || Array.isArray(o)) return {};
+    const out = {};
+    const num = (v, lo, hi) => (typeof v === 'number' && isFinite(v) && v >= lo && v <= hi ? Math.round(v * 10) / 10 : null);
+    for (const [id, v] of Object.entries(o)) {
+      if (!ID_RE.test(id) || !v || typeof v !== 'object') continue;
+      const x = num(v.x, -600, 1200), y = num(v.y, -600, 2100), w = num(v.w, 10, 1800);
+      if (typeof v.url !== 'string' || !isSafeUrl(v.url) || x === null || y === null || w === null) continue;
+      out[id] = { url: v.url, x, y, w };
+    }
+    return out;
+  }
+
+  // 疊圖順序：越後面越上層
+  const LAYER_ORDER = ['bottom', 'top', 'dress', 'collar', 'puff', 'acc'];
+  // 選中的單品裡有換裝圖的 → 依圖層順序；widthScale 以人台中線 x=300 左右縮放
+  function tryonLayers(look, products, widthScale = 1) {
+    return LAYER_ORDER.map(slot => look[slot] && byId(products, look[slot]))
+      .filter(p => p && p.tryon)
+      .map(p => ({
+        product: p, url: p.tryon.url,
+        rect: { x: 300 + (p.tryon.x - 300) * widthScale, y: p.tryon.y, w: p.tryon.w * widthScale },
+      }));
   }
 
   // object-fit: cover 的來源裁切範圍
@@ -81,7 +110,7 @@
     return { sx: (iw - sw) / 2, sy: (ih - sh) / 2, sw, sh };
   }
 
-  const api = { SLOTS, CARD, slotOf, pick, serializeLook, parseLook, lookItems, mainItem, cartPlan, cardLayout, coverRect };
+  const api = { SLOTS, CARD, LAYER_ORDER, slotOf, pick, serializeLook, parseLook, lookItems, mainItem, cartPlan, stageLayout, parseTryon, tryonLayers, coverRect };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else global.StylingCore = api;
 })(typeof window !== 'undefined' ? window : globalThis);

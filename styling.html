@@ -113,8 +113,13 @@
 
         <div class="styling-layout">
           <div class="styling-preview">
+            <div class="body-toggle" role="radiogroup" aria-label="身形">
+              <button type="button" role="radio" data-body="slim" data-zh="纖細" data-en="Slim">纖細</button>
+              <button type="button" role="radio" data-body="standard" data-zh="標準" data-en="Regular">標準</button>
+              <button type="button" role="radio" data-body="curvy" data-zh="豐腴" data-en="Curvy">豐腴</button>
+            </div>
             <canvas id="lookCanvas" width="1080" height="1350" aria-label="穿搭卡預覽"></canvas>
-            <p class="styling-hint" data-zh="點卡片上的單品可以換照片" data-en="Tap an item on the card to change its photo">點卡片上的單品可以換照片</p>
+            <p class="styling-hint" data-zh="標有「試穿」的單品會穿到人台上・點右側小圖可換照片" data-en="Items marked “Try on” dress the mannequin · tap a thumbnail to change its photo">標有「試穿」的單品會穿到人台上・點右側小圖可換照片</p>
             <div class="styling-actions">
               <button type="button" id="saveLook" class="styling-btn styling-btn-solid" data-zh="存成圖片" data-en="Save Image">存成圖片</button>
               <button type="button" id="addLook" class="styling-btn styling-btn-solid" data-zh="整套加入購物車" data-en="Add Look to Cart">整套加入購物車</button>
@@ -176,6 +181,7 @@
   </footer>
 
   <script src="cart.js"></script>
+  <script src="mannequin-shapes.js"></script>
   <script src="styling-core.js"></script>
   <script src="styling.js"></script>
 </body>

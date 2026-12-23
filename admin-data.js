@@ -55,6 +55,16 @@ window.adminData = {
     const { data: pub } = window.sb.storage.from('product-images').getPublicUrl(path);
     return pub.publicUrl;
   },
+  // 換裝去背圖：一定要保留透明背景 → 只收 PNG / WebP，壓縮後若變成 JPEG（舊 Safari 不支援 WebP 編碼）就上傳原檔
+  async uploadCutout(file, pathNoExt) {
+    if (!/^image\/(png|webp)$/.test(file && file.type)) throw new Error('去背圖只接受 PNG / WebP');
+    let { blob, ext, type } = await window.adminData.compressImage(file);
+    if (type !== 'image/webp' && type !== 'image/png') ({ blob, ext, type } = { blob: file, ext: IMAGE_EXT[file.type], type: file.type });
+    const path = `${pathNoExt}.${ext}`;
+    const up = await window.sb.storage.from('product-images').upload(path, blob, { upsert: true, contentType: type });
+    if (up.error) throw up.error;
+    return window.sb.storage.from('product-images').getPublicUrl(path).data.publicUrl;
+  },
   async uploadImage(file, key) {
     return window.adminData.uploadCompressed(file, `site/${key}-${Date.now()}`);
   },
