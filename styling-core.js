@@ -61,7 +61,7 @@
 
   // 穿搭卡 1080×1350（IG 直式貼文）。左右留 72px：IG 個人頁格狀會把貼文裁成 3:4
   const CARD = { w: 1080, h: 1350, pad: 72, gap: 20, photoY: 150, photoH: 1100 };
-  const ARCH_W = 580, CAPTION_H = 64;
+  const ARCH_W = 580, CAPTION_H = 80;
 
   // 舞台：左邊拱形背板＋人台（600×1500 座標縮放），右邊直排實拍小圖（下方留品名、價格）
   function stageLayout(n) {

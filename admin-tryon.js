@@ -284,6 +284,7 @@
     if (remove && !confirm('確定移除這件的換裝圖？前台會改成只顯示實拍小圖。')) return;
     btn.disabled = true;
     try {
+      if (!remove && !/^[A-Za-z0-9_-]{1,64}$/.test(current)) throw new Error('這件商品的代號含特殊字元，無法設定換裝圖（請到「商品」改成英數代號）');
       if (!remove && draft.blob) {
         msg.textContent = '上傳中…';
         draft.url = await window.adminData.uploadCutout(draft.blob, `tryon/${current}-${Date.now()}`);

@@ -64,7 +64,7 @@ test('stageLayout：人台在拱形背板內、小圖在右、都在照片區內
     const bottom = S.CARD.photoY + S.CARD.photoH + 0.01;
     for (const r of st.thumbs) {
       assert.ok(r.x >= st.arch.x + st.arch.w);
-      assert.ok(r.capY + 60 <= bottom);
+      assert.ok(r.capY + 72 <= bottom);
       assert.ok(r.capX + r.capW <= S.CARD.w - S.CARD.pad + 0.01);
       assert.ok(r.w / r.h <= 0.81);
     }

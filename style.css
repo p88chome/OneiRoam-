@@ -286,9 +286,10 @@ button { cursor: pointer; }
   gap: 3rem;
   overflow-y: auto;
   transform: translateY(-100%);
-  transition: transform 0.55s var(--ease);
+  visibility: hidden;  /* 收起時不能被 Tab 到 */
+  transition: transform 0.55s var(--ease), visibility 0s linear 0.55s;
 }
-.mobile-overlay.open { transform: translateY(0); }
+.mobile-overlay.open { transform: translateY(0); visibility: visible; transition: transform 0.55s var(--ease); }
 .mobile-nav {
   display: flex;
   flex-direction: column;

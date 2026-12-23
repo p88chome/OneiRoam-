@@ -127,7 +127,10 @@
             </div>
             <!-- 桌機：整張穿搭卡（＝存出去的圖）；手機：只顯示舞台區（卡片縮小後字會看不清楚） -->
             <canvas id="lookCanvas" width="1080" height="1350" aria-hidden="true"></canvas>
-            <canvas id="stageCanvas" width="1000" height="1110" aria-hidden="true"></canvas>
+            <div class="stage-row">
+              <canvas id="stageCanvas" width="600" height="1120" aria-hidden="true"></canvas>
+              <ul id="stageChips" class="stage-chips" aria-hidden="true"></ul>
+            </div>
             <p id="lookSummary" class="sr-only" aria-live="polite"></p>
             <p class="styling-hint" data-zh="標有「試穿」的單品會穿到人台上・點右側小圖可換照片" data-en="Items marked “Try on” dress the mannequin · click a thumbnail to change its photo">標有「試穿」的單品會穿到人台上・點右側小圖可換照片</p>
             <div class="styling-actions">

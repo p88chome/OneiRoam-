@@ -104,9 +104,15 @@ document.addEventListener('DOMContentLoaded', () => {
   // 提示（可帶一個動作按鈕，例如「復原」「去結帳」）
   const toastEl = document.getElementById('lookToast');
   let toastTimer = 0;
+  let lastUndo = null;  // Ctrl/Cmd+Z 用
   function toast(text, action) {
     clearTimeout(toastTimer);
-    toastEl.textContent = text;
+    toastEl.textContent = '';
+    const span = document.createElement('span');
+    span.className = 'look-toast-text';
+    span.textContent = text;
+    toastEl.appendChild(span);
+    lastUndo = action && action.run ? action.run : null;
     if (action) {
       const el = document.createElement(action.href ? 'a' : 'button');
       el.className = 'look-toast-action';
@@ -116,9 +122,24 @@ document.addEventListener('DOMContentLoaded', () => {
       toastEl.appendChild(el);
     }
     toastEl.classList.add('show');
-    toastTimer = setTimeout(hideToast, action ? 6000 : 3500);
+    toastEl.dataset.ms = action ? 10000 : 3500;
+    toastTimer = setTimeout(hideToast, Number(toastEl.dataset.ms));
   }
-  function hideToast() { toastEl.classList.remove('show'); }
+  function hideToast() { toastEl.classList.remove('show'); lastUndo = null; }
+  // 滑鼠移上去或鍵盤聚焦時不要自動消失
+  const holdToast = () => clearTimeout(toastTimer);
+  const releaseToast = () => { if (toastEl.classList.contains('show')) toastTimer = setTimeout(hideToast, 4000); };
+  toastEl.addEventListener('mouseenter', holdToast);
+  toastEl.addEventListener('focusin', holdToast);
+  toastEl.addEventListener('mouseleave', releaseToast);
+  toastEl.addEventListener('focusout', releaseToast);
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && lastUndo
+      && !/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName)) {
+      e.preventDefault();
+      const run = lastUndo; hideToast(); run();
+    }
+  });
 
   function syncUrl() {
     const v = S.serializeLook(look);
@@ -147,7 +168,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     if (added) {
       const p = products.find(x => x.id === next[added.key]);
-      if (p && !p.tryon) toast(t('這件還沒有試穿圖，先放在右側實拍照', 'No try-on image yet — shown as a photo on the right'));
+      if (p && !p.tryon) toast(t('這件還沒有試穿圖，存圖時會用實拍照', 'No try-on image yet — the saved card uses its photo'));
     }
   }
 
@@ -182,8 +203,13 @@ document.addEventListener('DOMContentLoaded', () => {
       </section>`;
     }).join('') + (empty.length ? `<p class="slot-soon">${esc(empty.map(g => t(g.slot.zh, g.slot.en)).join(t('・', ' · ')))} — ${esc(t('即將推出', 'coming soon'))}</p>` : '');
     slotsEl.removeAttribute('aria-busy');
-    slotsEl.querySelectorAll('[data-pick]').forEach(b => b.addEventListener('click', () =>
-      setLook(S.pick(look, products, b.dataset.pick))));
+    slotsEl.querySelectorAll('[data-pick]').forEach(b => b.addEventListener('click', () => {
+      const id = b.dataset.pick;
+      setLook(S.pick(look, products, id));
+      // 重畫格子後把焦點放回同一件（鍵盤／螢幕閱讀器使用者才不會跳回頁首）
+      const again = slotsEl.querySelector(`[data-pick="${CSS.escape(id)}"]`);
+      if (again) again.focus({ preventScroll: true });
+    }));
   }
 
   /* ------------------------------------------
@@ -250,7 +276,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if ('letterSpacing' in ctx) ctx.letterSpacing = '8px';
     ctx.fillText('OneiRoaM', pad, 104);
     if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
-    ctx.font = `300 26px ${SERIF_TC}`;
+    ctx.font = `400 24px ${SERIF_TC}`;
     ctx.fillStyle = mid;
     ctx.textAlign = 'right';
     ctx.fillText(t('夢游 ・ 穿搭實驗室', 'Styling Lab'), w - pad, 100);
@@ -280,6 +306,14 @@ document.addEventListener('DOMContentLoaded', () => {
       ctx.drawImage(img, mq.x + l.rect.x * mq.scale, mq.y + l.rect.y * mq.scale, lw, lh);
       ctx.restore();
     });
+
+    // 只有實拍照、沒有任何換裝圖：人台下方說明一下，不然看起來像沒做完
+    if (items.length && !layers.length) {
+      ctx.fillStyle = light;
+      ctx.textAlign = 'center';
+      ctx.font = `300 20px ${SERIF_TC}`;
+      ctx.fillText(t('這套還沒有試穿圖・實拍照見右側', 'No try-on images yet · photos on the right'), a.x + a.w / 2, a.y + a.h - 28);
+    }
 
     // 右側：實拍小圖＋品名＋價格
     thumbRects = stage.thumbs;
@@ -325,17 +359,17 @@ document.addEventListener('DOMContentLoaded', () => {
       ctx.textAlign = 'center';
       const cx = rr.capX + rr.capW / 2;
       ctx.fillStyle = dark;
-      ctx.font = `400 24px ${SERIF_TC}`;
-      ctx.fillText(fitText(name(p), rr.capW), cx, rr.capY + 32);
+      ctx.font = `400 28px ${SERIF_TC}`;
+      ctx.fillText(fitText(name(p), rr.capW), cx, rr.capY + 36);
       ctx.fillStyle = mid;
-      ctx.font = `400 20px ${SANS}`;
-      ctx.fillText(fmt(shownPrice(p)), cx, rr.capY + 58);
+      ctx.font = `400 22px ${SANS}`;
+      ctx.fillText(fmt(shownPrice(p)), cx, rr.capY + 68);
     });
 
     // 底部：合計（次要）＋ IG 帳號（IG 貼文裡網址點不了，帳號比較會被標記）
-    ctx.font = `400 22px ${SANS}`;
+    ctx.font = `400 26px ${SANS}`;
     ctx.textAlign = 'left';
-    ctx.fillStyle = light;
+    ctx.fillStyle = mid;
     if (items.length) {
       const total = items.reduce((n, p) => n + Number(shownPrice(p) || 0), 0);
       ctx.fillText(`${t('合計', 'Total')} ${fmt(total)}`, pad, h - 40);
@@ -350,11 +384,18 @@ document.addEventListener('DOMContentLoaded', () => {
     sctx.clearRect(0, 0, stageCanvas.width, stageCanvas.height);
     sctx.fillStyle = css('--ivory-warm') || '#F6F1EC';
     sctx.fillRect(0, 0, stageCanvas.width, stageCanvas.height);
-    sctx.drawImage(canvas, 40, S.CARD.photoY - 10, 1000, 1110, 0, 0, stageCanvas.width, stageCanvas.height);
+    sctx.drawImage(canvas, a.x - 10, a.y - 10, a.w + 20, a.h + 20, 0, 0, stageCanvas.width, stageCanvas.height);
+
+    // 手機預覽沒有右欄：已選單品用小圖列在人台旁（沒試穿圖的也看得到）
+    const chips = document.getElementById('stageChips');
+    chips.innerHTML = items.map(p => `<li${p.tryon ? '' : ' class="no-tryon"'}>${photoOf(p)
+      ? `<img src="${esc(photoOf(p))}" alt="">` : '<span></span>'}</li>`).join('');
 
     // 先把 PNG 做好：iOS 的分享要在點擊當下同步呼叫，不能等圖片／字型載入
     canvas.toBlob(b => { if (token === drawToken) cachedBlob = b; }, 'image/png');
     announceLook(items);
+    // 空的搭配不用存圖／分享／加購物車
+    ['saveLook', 'shareLook', 'addLook'].forEach(id => { document.getElementById(id).disabled = !items.length; });
   }
 
   // 螢幕閱讀器：畫布看不到，用文字講目前的搭配
@@ -471,6 +512,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <span class="look-price">${p.full_price
             ? `<span>${esc(t(`全額 ${fmt(p.full_price)}`, `Full ${fmt(p.full_price)}`))}</span> ・ <span>${esc(t(`訂金 ${fmt(p.price)}`, `Deposit ${fmt(p.price)}`))}</span>`
             : esc(fmt(p.price))}</span>
+          ${pk.size && /備註|請/.test(pk.size) ? `<span class="look-dup">${esc(t('結帳時請在備註填寫', 'Please note at checkout'))}：${esc(pk.size)}</span>` : ''}
           ${dup ? `<span class="look-dup">${esc(t('已在購物車', 'Already in cart'))}</span>` : ''}
         </label>
         <select data-size="${i}" aria-label="${esc(t(`${name(p)} 尺寸`, `${name(p)} size`))}"${pk.on ? '' : ' disabled'}>
@@ -557,7 +599,7 @@ document.addEventListener('DOMContentLoaded', () => {
       .then(data => {
         products = Array.isArray(data) ? data.filter(p => p && typeof p.id === 'string' && p.status !== 'hidden') : [];
         // 換裝圖只收同站 /media/ 或我們 Storage 的網址（build 已過濾，這裡再守一次）
-        const safe = u => SAFE_MEDIA.test(u) || u.startsWith(STORAGE_PREFIX);
+        const safe = u => SAFE_MEDIA.test(u) || (u.startsWith(STORAGE_PREFIX) && !u.includes('..') && !u.includes('%'));
         for (const p of products) {
           const ok = p.tryon ? S.parseTryon({ [p.id]: p.tryon }, safe) : null;
           p.tryon = ok && Object.hasOwn(ok, p.id) ? ok[p.id] : null;
