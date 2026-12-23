@@ -247,6 +247,13 @@ input[type=file] { padding: .45rem; background: #fcfbfd; }
 
 /* ---- 換裝（admin-tryon.js） ---- */
 .tryon-intro { margin: -.5rem 0 1rem; font-size: .9rem; }
+.tryon-intro p { margin: 0 0 .4rem; }
+.tryon-intro summary { cursor: pointer; color: var(--accent); }
+.tryon-intro ol { margin: .5rem 0 0; padding-left: 1.3rem; line-height: 1.7; }
+.tryon-warn { margin: 0; color: #b4532a; font-size: .85rem; }
+.tryon-warn:empty { display: none; }
+.tryon-controls input[type="range"], .tryon-check input { accent-color: var(--accent); }
+.tryon-nudge .btn { min-width: 44px; min-height: 44px; }
 .tryon-wrap { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 1rem; align-items: start; }
 .tryon-list { display: flex; flex-direction: column; gap: .4rem; max-height: 75vh; overflow-y: auto; padding: .6rem; }
 .tryon-pick { display: flex; align-items: center; gap: .6rem; padding: .45rem; border: 1px solid transparent; border-radius: 10px; background: none; cursor: pointer; text-align: left; font: inherit; font-size: .85rem; }

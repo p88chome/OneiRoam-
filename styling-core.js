@@ -19,6 +19,7 @@
 
   const slotOf = category => BY_CATEGORY[category] || 'acc';
   const byId = (products, id) => products.find(p => p.id === id) || null;
+  const RESERVED = new Set(['__proto__', 'constructor', 'prototype']);
 
   // 選一件：放進它的格子、清掉互斥的格子；同一件再點一次＝拿掉
   function pick(look, products, id) {
@@ -58,32 +59,40 @@
     };
   }
 
-  // 穿搭卡 1080×1350（IG 直式貼文）
-  const CARD = { w: 1080, h: 1350, pad: 40, gap: 16, photoY: 130, photoH: 960 };
+  // 穿搭卡 1080×1350（IG 直式貼文）。左右留 72px：IG 個人頁格狀會把貼文裁成 3:4
+  const CARD = { w: 1080, h: 1350, pad: 72, gap: 20, photoY: 150, photoH: 1100 };
+  const ARCH_W = 580, CAPTION_H = 64;
 
-  // 舞台：左邊人台（600×1500 座標縮放進照片區），右邊直排單品縮圖
-  const STAGE_SPLIT = 680;  // 人台區右緣
+  // 舞台：左邊拱形背板＋人台（600×1500 座標縮放），右邊直排實拍小圖（下方留品名、價格）
   function stageLayout(n) {
     const { w, pad, gap, photoY: y, photoH: h } = CARD;
-    const scale = h / 1500;
-    const mannequin = { x: pad + (STAGE_SPLIT - pad - 600 * scale) / 2, y, scale };
-    if (!n) return { mannequin, thumbs: [] };
-    const tx = STAGE_SPLIT + gap, tw = w - pad - tx;
-    const th = Math.min(tw * 1.25, (h - gap * (n - 1)) / n);
-    const top = y + (h - (th * n + gap * (n - 1))) / 2;
-    return { mannequin, thumbs: Array.from({ length: n }, (_, i) => ({ x: tx, y: top + i * (th + gap), w: tw, h: th })) };
+    const arch = { x: pad, y, w: ARCH_W, h };
+    const scale = (h - 40) / 1500;
+    const mannequin = { x: pad + (ARCH_W - 600 * scale) / 2, y: y + 20, scale };
+    if (!n) return { arch, mannequin, thumbs: [] };
+    const x0 = pad + ARCH_W + 28, colW = w - pad - x0;
+    const blockH = Math.min(375 + CAPTION_H, (h - gap * (n - 1)) / n);
+    const th = blockH - CAPTION_H, tw = Math.min(colW, th * 0.8);
+    const top = y + (h - (blockH * n + gap * (n - 1))) / 2;
+    return {
+      arch, mannequin,
+      thumbs: Array.from({ length: n }, (_, i) => {
+        const ty = top + i * (blockH + gap);
+        return { x: x0 + (colW - tw) / 2, y: ty, w: tw, h: th, capX: x0, capW: colW, capY: ty + th };
+      }),
+    };
   }
 
   // 後台存的換裝圖設定（settings.tryon）：{ 商品id: { url, x, y, w } }，座標為「標準」人台 600×1500
   const ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
   function parseTryon(raw, isSafeUrl) {
     let o;
-    try { o = typeof raw === 'string' ? JSON.parse(raw || '{}') : raw; } catch { return {}; }
-    if (!o || typeof o !== 'object' || Array.isArray(o)) return {};
-    const out = {};
+    try { o = typeof raw === 'string' ? JSON.parse(raw || '{}') : raw; } catch { return Object.create(null); }
+    if (!o || typeof o !== 'object' || Array.isArray(o)) return Object.create(null);
+    const out = Object.create(null);  // 不繼承原型：商品 id 叫 constructor 之類也查不到東西
     const num = (v, lo, hi) => (typeof v === 'number' && isFinite(v) && v >= lo && v <= hi ? Math.round(v * 10) / 10 : null);
     for (const [id, v] of Object.entries(o)) {
-      if (!ID_RE.test(id) || !v || typeof v !== 'object') continue;
+      if (!ID_RE.test(id) || RESERVED.has(id) || !v || typeof v !== 'object') continue;
       const x = num(v.x, -600, 1200), y = num(v.y, -600, 2100), w = num(v.w, 10, 1800);
       if (typeof v.url !== 'string' || !isSafeUrl(v.url) || x === null || y === null || w === null) continue;
       out[id] = { url: v.url, x, y, w };

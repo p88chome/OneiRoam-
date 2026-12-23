@@ -57,13 +57,20 @@ test('cartPlan：售罄略過；單一尺寸自動選好', () => {
   assert.deepStrictEqual(plan.lines.map(l => [l.product.id, l.size]), [['tee', ''], ['bag', 'F']]);
 });
 
-test('stageLayout：人台在左、縮圖在右直排、都在照片區內', () => {
-  const st = S.stageLayout(3);
-  assert.ok(st.mannequin.scale > 0);
-  assert.strictEqual(st.thumbs.length, 3);
-  const bottom = S.CARD.photoY + S.CARD.photoH + 0.01;
-  for (const r of st.thumbs) { assert.ok(r.x >= st.mannequin.x + 1); assert.ok(r.y + r.h <= bottom); }
-  assert.ok(st.mannequin.y + 1500 * st.mannequin.scale <= bottom);
+test('stageLayout：人台在拱形背板內、小圖在右、都在照片區內且避開 IG 裁切邊', () => {
+  for (const n of [1, 2, 3, 6]) {
+    const st = S.stageLayout(n);
+    assert.strictEqual(st.thumbs.length, n);
+    const bottom = S.CARD.photoY + S.CARD.photoH + 0.01;
+    for (const r of st.thumbs) {
+      assert.ok(r.x >= st.arch.x + st.arch.w);
+      assert.ok(r.capY + 60 <= bottom);
+      assert.ok(r.capX + r.capW <= S.CARD.w - S.CARD.pad + 0.01);
+      assert.ok(r.w / r.h <= 0.81);
+    }
+    assert.ok(st.mannequin.y + 1500 * st.mannequin.scale <= bottom);
+    assert.ok(st.mannequin.x >= st.arch.x && st.mannequin.x + 600 * st.mannequin.scale <= st.arch.x + st.arch.w + 0.01);
+  }
   assert.deepStrictEqual(S.stageLayout(0).thumbs, []);
 });
 
@@ -77,9 +84,13 @@ test('parseTryon：只收安全網址與合理數字', () => {
     'bad id!': { url: '/media/e.png', x: 1, y: 1, w: 100 },
   }), ok);
   assert.deepStrictEqual(Object.keys(t), ['a']);
-  assert.deepStrictEqual(t.a, { url: '/media/a.png', x: 100, y: 200, w: 400 });
-  assert.deepStrictEqual(S.parseTryon('not json', ok), {});
-  assert.deepStrictEqual(S.parseTryon('[1,2]', ok), {});
+  assert.deepStrictEqual({ ...t.a }, { url: '/media/a.png', x: 100, y: 200, w: 400 });
+  assert.deepStrictEqual({ ...S.parseTryon('not json', ok) }, {});
+  assert.deepStrictEqual({ ...S.parseTryon('[1,2]', ok) }, {});
+  const evil = S.parseTryon('{"__proto__":{"url":"/media/x.png","x":1,"y":1,"w":100},"constructor":{"url":"/media/x.png","x":1,"y":1,"w":100}}', ok);
+  assert.strictEqual(Object.getPrototypeOf(evil), null);
+  assert.deepStrictEqual(Object.keys(evil), []);
+  assert.strictEqual(evil.toString, undefined);
 });
 
 test('tryonLayers：依圖層順序（下著→上衣→洋裝→領片→澎袖→配件）；身形左右縮放', () => {

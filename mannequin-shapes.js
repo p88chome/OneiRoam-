@@ -16,46 +16,57 @@
         'M188.0,300.0 C187.3,316.5 181.8,306.7 174.0,345.0 C166.2,383.3 148.7,462.8 141.0,530.0 C133.3,597.2 130.8,701.7 128.0,748.0 C125.2,794.3 128.0,797.3 124.0,808.0 C120.0,818.7 108.0,820.0 104.0,812.0 C100.0,804.0 99.0,778.7 100.0,760.0 C101.0,741.3 106.2,740.0 110.0,700.0 C113.8,660.0 118.8,581.7 123.0,520.0 C127.2,458.3 130.5,373.0 135.0,330.0 C139.5,287.0 142.8,276.0 150.0,262.0 C157.2,248.0 171.7,239.7 178.0,246.0 C184.3,252.3 188.7,283.5 188.0,300.0 Z'] },
   };
 
+  // 亞麻色：比白色蕾絲深一階，白衣服的輪廓和鏤空花紋才看得出來（不跟主題色走，各主題都一致）
+  const LINEN = { fill: '#DDD1C6', shade: '#C9B9AC', edge: '#A99586', cap: '#2A2220' };
+
   // 在 canvas 上畫人台（Path2D，不用 SVG 圖片：存圖時不會污染 canvas）。座標原點＝人台左上，scale 倍
+  // 造型：工作室人台（無五官、頸部黑色頂蓋），跟商品照裡的人台一致
   function draw(ctx, key, x, y, scale, colors = {}) {
     const s = SHAPES[key] || SHAPES.standard;
-    const fill = colors.fill || '#EFE7DF', edge = colors.edge || '#CBBBAE', seam = colors.seam || '#DACDC2';
+    const c = { ...LINEN, ...colors };
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(scale, scale);
     // 地面影子
-    ctx.fillStyle = 'rgba(42, 34, 32, 0.08)';
+    ctx.fillStyle = 'rgba(42, 34, 32, 0.10)';
     ctx.beginPath();
-    ctx.ellipse(300, 1392, 150, 18, 0, 0, Math.PI * 2);
+    ctx.ellipse(300, 1392, 150, 16, 0, 0, Math.PI * 2);
     ctx.fill();
-    const g = ctx.createLinearGradient(150, 0, 450, 0);
-    g.addColorStop(0, colors.shade || '#E4D9CF');
-    g.addColorStop(0.45, fill);
-    g.addColorStop(1, colors.shade || '#E0D4C9');
-    ctx.fillStyle = g;
-    ctx.strokeStyle = edge;
-    ctx.lineWidth = 2.5;
-    ctx.lineJoin = 'round';
-    const paint = d => { const p = new Path2D(d); ctx.fill(p); ctx.stroke(p); };
-    s.arms.forEach(paint);
-    paint(s.body);
-    ctx.beginPath();
-    if (ctx.roundRect) ctx.roundRect(277, 150, 46, 70, 18); else ctx.rect(277, 150, 46, 70);
-    ctx.fill(); ctx.stroke();
-    ctx.beginPath();
-    ctx.ellipse(300, 104, 50, 64, 0, 0, Math.PI * 2);
-    ctx.fill(); ctx.stroke();
-    ctx.strokeStyle = seam;
+    ctx.strokeStyle = c.edge;
     ctx.lineWidth = 2;
-    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    const shaded = (x0, x1) => {
+      const g = ctx.createLinearGradient(x0, 0, x1, 0);
+      g.addColorStop(0, c.shade); g.addColorStop(0.45, c.fill); g.addColorStop(1, c.shade);
+      return g;
+    };
+    // 手臂各自打光（整體漸層會讓手臂整支落在暗部）
+    s.arms.forEach((d, i) => {
+      const ax = i === 0 ? 300 + s.bust + 40 : 300 - s.bust - 40;
+      ctx.fillStyle = shaded(ax - 45, ax + 45);
+      const p = new Path2D(d); ctx.fill(p); ctx.stroke(p);
+    });
+    ctx.fillStyle = shaded(300 - s.bust - 40, 300 + s.bust + 40);
+    const body = new Path2D(s.body); ctx.fill(body); ctx.stroke(body);
+    // 頸部＋黑色頂蓋
     ctx.beginPath();
-    ctx.moveTo(300 - s.bust + 30, 430); ctx.quadraticCurveTo(300, 448, 300 + s.bust - 30, 430);
-    ctx.moveTo(300, 250); ctx.lineTo(300, 690);
-    ctx.stroke();
+    if (ctx.roundRect) ctx.roundRect(279, 150, 42, 72, 10); else ctx.rect(279, 150, 42, 72);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = c.cap;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(274, 138, 52, 18, 6); else ctx.rect(274, 138, 52, 18);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(300, 136, 15, Math.PI, 0);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(300, 112, 9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillRect(298, 112, 4, 14);
     ctx.restore();
   }
 
-  const api = { SHAPES, W: 600, H: 1500, ORDER: ['slim', 'standard', 'curvy'], draw };
+  const api = { SHAPES, W: 600, H: 1500, ORDER: ['slim', 'standard', 'curvy'], LINEN, draw };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else global.MannequinShapes = api;
 })(typeof window !== 'undefined' ? window : globalThis);

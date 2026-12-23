@@ -1053,6 +1053,11 @@ button { cursor: pointer; }
 @media (max-width: 380px) {
   .product-grid { grid-template-columns: 1fr; }
 }
+/* 窄手機：頁首五個元素塞不下（購物車圖示會被切掉） */
+@media (max-width: 420px) {
+  #header { padding: 0 1rem; }
+  .header-inner { gap: .9rem; }
+}
 
 /* =============================================
    LOADING SCREEN

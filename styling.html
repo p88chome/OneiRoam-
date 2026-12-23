@@ -7,6 +7,13 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://ywzsjhaqgidgxnjmyyeg.supabase.co; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'">
   <title>穿搭實驗室 — OneiRoaM</title>
+  <meta property="og:type"        content="website">
+  <meta property="og:site_name"   content="OneiRoaM 夢游">
+  <meta property="og:title"       content="穿搭實驗室 — OneiRoaM 夢游">
+  <meta property="og:description" content="把夢游的洋裝、澎袖、領片自由搭在人台上，存成圖片分享，整套加入購物車。">
+  <meta property="og:image"       content="https://www.oneiroam.com/images/hero.jpg">
+  <meta property="og:url"         content="https://www.oneiroam.com/styling.html">
+  <meta name="twitter:card"       content="summary_large_image">
   <link rel="canonical" href="https://www.oneiroam.com/styling.html">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -29,7 +36,7 @@
   <!-- ===== HEADER ===== -->
   <header id="header">
     <div class="header-inner">
-      <button class="hamburger" id="hamburger" aria-label="選單">
+      <button class="hamburger" id="hamburger" aria-label="選單" data-aria-zh="選單" data-aria-en="Menu">
         <span></span><span></span><span></span>
       </button>
       <a href="index.html" class="logo">
@@ -59,12 +66,12 @@
         <span class="l-div">|</span>
         <span class="l-en">EN</span>
       </button>
-      <a href="member.html" class="member-link" aria-label="會員專區">
+      <a href="member.html" class="member-link" aria-label="會員專區" data-aria-zh="會員專區" data-aria-en="My Account">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="22" height="22">
           <circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/>
         </svg>
       </a>
-      <a href="order.html" class="cart-link" aria-label="訂單" id="cartLink">
+      <a href="order.html" class="cart-link" aria-label="訂單" data-aria-zh="訂單" data-aria-en="Cart" id="cartLink">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="22" height="22">
           <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
           <path d="M3 6h18M16 10a4 4 0 0 1-8 0"/>
@@ -113,41 +120,64 @@
 
         <div class="styling-layout">
           <div class="styling-preview">
-            <div class="body-toggle" role="radiogroup" aria-label="身形">
-              <button type="button" role="radio" data-body="slim" data-zh="纖細" data-en="Slim">纖細</button>
-              <button type="button" role="radio" data-body="standard" data-zh="標準" data-en="Regular">標準</button>
-              <button type="button" role="radio" data-body="curvy" data-zh="豐腴" data-en="Curvy">豐腴</button>
+            <div class="body-toggle" role="group" data-aria-zh="身形" data-aria-en="Body shape" aria-label="身形">
+              <button type="button" data-body="slim" aria-pressed="false" data-zh="纖細" data-en="Slim">纖細</button>
+              <button type="button" data-body="standard" aria-pressed="true" data-zh="標準" data-en="Regular">標準</button>
+              <button type="button" data-body="curvy" aria-pressed="false" data-zh="豐腴" data-en="Curvy">豐腴</button>
             </div>
-            <canvas id="lookCanvas" width="1080" height="1350" aria-label="穿搭卡預覽"></canvas>
-            <p class="styling-hint" data-zh="標有「試穿」的單品會穿到人台上・點右側小圖可換照片" data-en="Items marked “Try on” dress the mannequin · tap a thumbnail to change its photo">標有「試穿」的單品會穿到人台上・點右側小圖可換照片</p>
+            <!-- 桌機：整張穿搭卡（＝存出去的圖）；手機：只顯示舞台區（卡片縮小後字會看不清楚） -->
+            <canvas id="lookCanvas" width="1080" height="1350" aria-hidden="true"></canvas>
+            <canvas id="stageCanvas" width="1000" height="1110" aria-hidden="true"></canvas>
+            <p id="lookSummary" class="sr-only" aria-live="polite"></p>
+            <p class="styling-hint" data-zh="標有「試穿」的單品會穿到人台上・點右側小圖可換照片" data-en="Items marked “Try on” dress the mannequin · click a thumbnail to change its photo">標有「試穿」的單品會穿到人台上・點右側小圖可換照片</p>
             <div class="styling-actions">
-              <button type="button" id="saveLook" class="styling-btn styling-btn-solid" data-zh="存成圖片" data-en="Save Image">存成圖片</button>
-              <button type="button" id="addLook" class="styling-btn styling-btn-solid" data-zh="整套加入購物車" data-en="Add Look to Cart">整套加入購物車</button>
-              <button type="button" id="copyLook" class="styling-btn" data-zh="複製分享連結" data-en="Copy Link">複製分享連結</button>
-              <button type="button" id="clearLook" class="styling-btn" data-zh="清空" data-en="Clear">清空</button>
+              <button type="button" id="saveLook" class="styling-btn" data-aria-zh="存成圖片" data-aria-en="Save image" aria-label="存成圖片">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5V17"/></svg>
+                <span data-zh="存成圖片" data-en="Save Image">存成圖片</span>
+              </button>
+              <button type="button" id="shareLook" class="styling-btn" data-aria-zh="分享這套" data-aria-en="Share this look" aria-label="分享這套">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"/></svg>
+                <span data-zh="分享這套" data-en="Share">分享這套</span>
+              </button>
+              <button type="button" id="addLook" class="styling-btn styling-btn-solid">
+                <span id="addLookLabel" data-zh="整套加入購物車" data-en="Add Look to Cart">整套加入購物車</span>
+              </button>
             </div>
+            <button type="button" id="clearLook" class="styling-link" data-zh="清空重來" data-en="Start over">清空重來</button>
             <p id="lookMsg" class="styling-msg" role="status"></p>
           </div>
-          <div id="slots" class="styling-slots">
-            <p class="styling-msg" data-zh="載入中…" data-en="Loading…">載入中…</p>
+          <div id="slots" class="styling-slots" aria-busy="true">
+            <div class="slot-skeleton" aria-hidden="true"><span></span><span></span><span></span></div>
           </div>
         </div>
       </div>
     </section>
   </main>
 
+  <!-- 操作提示（加入購物車、換掉的單品可復原…） -->
+  <div id="lookToast" class="look-toast" role="status" aria-live="polite"></div>
+
   <!-- 整套加入購物車：逐件選尺寸 -->
-  <div id="lookDialog" class="look-dialog" data-hide role="dialog" aria-modal="true" aria-labelledby="lookDialogTitle">
-    <div class="look-dialog-box">
-      <h3 id="lookDialogTitle" data-zh="選擇尺寸" data-en="Choose Sizes">選擇尺寸</h3>
+  <dialog id="lookDialog" class="look-dialog" aria-labelledby="lookDialogTitle">
+    <form method="dialog" class="look-dialog-box">
+      <h3 id="lookDialogTitle" data-zh="加入購物車" data-en="Add to Cart">加入購物車</h3>
       <div id="lookLines"></div>
-      <p id="lookDialogMsg" class="styling-msg" role="status"></p>
-      <div class="styling-actions">
-        <button type="button" id="lookCancel" class="styling-btn" data-zh="取消" data-en="Cancel">取消</button>
+      <div id="lookTotals" class="look-totals"></div>
+      <p id="lookDialogMsg" class="styling-msg" role="alert"></p>
+      <div class="look-dialog-actions">
+        <button type="submit" value="cancel" class="styling-btn" data-zh="取消" data-en="Cancel">取消</button>
         <button type="button" id="lookConfirm" class="styling-btn styling-btn-solid" data-zh="加入購物車" data-en="Add to Cart">加入購物車</button>
       </div>
-    </div>
-  </div>
+    </form>
+  </dialog>
+
+  <!-- IG／LINE 內建瀏覽器存不了檔：顯示圖片讓客人長按存 -->
+  <dialog id="lookImage" class="look-image" aria-labelledby="lookImageTitle">
+    <p id="lookImageTitle" data-zh="長按圖片 → 儲存到照片" data-en="Press and hold the image → Save to Photos">長按圖片 → 儲存到照片</p>
+    <img alt="">
+    <p class="look-image-note" data-zh="存不了的話，點右上角「⋯」用 Safari / Chrome 開啟本頁" data-en="If it won't save, open this page in Safari / Chrome from the ⋯ menu">存不了的話，點右上角「⋯」用 Safari / Chrome 開啟本頁</p>
+    <button type="button" id="lookImageClose" class="styling-btn" data-zh="關閉" data-en="Close">關閉</button>
+  </dialog>
 
   <!-- ===== FOOTER ===== -->
   <footer id="footer">

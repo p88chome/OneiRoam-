@@ -15,7 +15,9 @@
   let products = [];
   let tryon = {};        // 已存的設定
   let current = null;    // 正在編輯的商品 id
-  let draft = null;      // { url, x, y, w, file?, preview? }
+  let draft = null;      // { url, x, y, w, blob?, preview? }
+  const has = (o, k) => Object.hasOwn(o, k);
+  const saved = id => (has(tryon, id) ? tryon[id] : null);
   let showOthers = true;
   let previewBody = 'standard';
   const imgCache = new Map();
@@ -45,6 +47,21 @@
     tryon = S.parseTryon(st ? st.value : '{}', safeUrl);
   }
 
+  // 有沒有還沒存的變更（新圖，或位置／大小改過）
+  function dirty() {
+    if (!current || !draft) return false;
+    if (draft.blob) return true;
+    const s0 = saved(current);
+    return !!s0 && (s0.x !== draft.x || s0.y !== draft.y || s0.w !== draft.w);
+  }
+  // 離開「換裝」頁（點側邊選單）前提醒
+  document.addEventListener('click', e => {
+    const nav = e.target.closest('.nav-item');
+    if (!nav || nav.dataset.view === 'tryon' || !document.getElementById('tryonCanvas') || !dirty()) return;
+    if (!confirm('換裝圖還沒儲存，確定離開？')) { e.stopImmediatePropagation(); e.preventDefault(); }
+  }, true);
+  window.addEventListener('beforeunload', e => { if (document.getElementById('tryonCanvas') && dirty()) e.preventDefault(); });
+
   // ---------- 畫面 ----------
   window.renderTryonEditor = async () => {
     setActiveNav('tryon');
@@ -58,23 +75,36 @@
   };
 
   function render() {
-    const done = products.filter(p => tryon[p.id]).length;
+    const done = products.filter(p => saved(p.id)).length;
     viewRoot().innerHTML = `
       <div class="view-head"><h2>換裝（穿搭實驗室）</h2></div>
-      <p class="muted tryon-intro">每件商品上傳一張<b>去背 PNG</b>（衣服穿在人台上拍，背景去掉），再拖到虛擬人台上對齊。
-        已設定 ${done} / ${products.length} 件。存檔後按「發布到網站」才會出現在前台。</p>
+      <div class="tryon-intro">
+        <p>讓客人在「穿搭實驗室」看到衣服穿在人台上。已設定 <b>${done} / ${products.length}</b> 件；存檔後按「發布到網站」才會出現在前台。</p>
+        <details><summary>怎麼做去背圖？</summary>
+          <ol>
+            <li>衣服穿在人台上，腳架固定、正面、光線均勻地拍一張。</li>
+            <li>iPhone：在「照片」打開 → 長按衣服 → 「拷貝」或「分享」→ 儲存成圖片（會是透明背景 PNG）。電腦可用 remove.bg 之類的去背網站。</li>
+            <li>只留衣服：人台的頸部、底座也要去掉。</li>
+            <li>在這裡上傳 → 拖到虛擬人台上 → 用「寬度」調大小 → 儲存。</li>
+          </ol>
+        </details>
+      </div>
       <div class="tryon-wrap">
         <div class="card tryon-list">${products.map(p => `
           <button type="button" class="tryon-pick${p.id === current ? ' is-active' : ''}" data-id="${esc(p.id)}">
-            ${p.cover ? `<img src="${esc(p.cover)}" alt="">` : '<span class="tryon-noimg"></span>'}
+            ${p.cover ? `<img src="${esc(p.cover)}" alt="" loading="lazy">` : '<span class="tryon-noimg"></span>'}
             <span><b>${esc(p.name_zh)}</b><br><span class="muted">${esc(SLOT_LABEL[S.slotOf(p.category)] || '')}${
               p.status === 'hidden' ? '・隱藏中' : ''}</span></span>
-            ${tryon[p.id] ? '<span class="badge badge-active">已設定</span>' : '<span class="badge badge-hidden">未設定</span>'}
+            ${saved(p.id) ? '<span class="badge badge-active">已設定</span>' : '<span class="badge badge-hidden">未設定</span>'}
           </button>`).join('')}
         </div>
         <div class="card tryon-editor">${current ? editorHtml() : '<p class="muted">從左邊選一件商品開始。</p>'}</div>
       </div>`;
     viewRoot().querySelectorAll('.tryon-pick').forEach(b => b.onclick = () => select(b.dataset.id));
+    // 縮圖壞掉 → 換成色塊（CSP 不允許 onerror 屬性，用監聽）
+    viewRoot().querySelectorAll('.tryon-pick img').forEach(img => img.addEventListener('error', () => {
+      const ph = document.createElement('span'); ph.className = 'tryon-noimg'; img.replaceWith(ph);
+    }, { once: true }));
     if (current) bindEditor();
   }
 
@@ -88,7 +118,7 @@
           <label class="field"><span>去背圖（PNG / WebP，透明背景）</span>
             <input id="tryonFile" type="file" accept="image/png,image/webp"></label>
           ${draft ? `
-          <label class="field"><span>大小 <output id="tryonWOut">${Math.round(draft.w)}</output></span>
+          <label class="field"><span>寬度 <output id="tryonWOut">${Math.round(draft.w)}</output> / 600（人台肩寬約 250）</span>
             <input id="tryonW" type="range" min="40" max="900" step="1" value="${esc(draft.w)}"></label>
           <div class="tryon-nudge" aria-label="微調位置">
             <button type="button" class="btn btn-ghost btn-sm" data-nudge="0,-4" aria-label="上移">↑</button>
@@ -97,14 +127,17 @@
             <button type="button" class="btn btn-ghost btn-sm" data-nudge="0,4" aria-label="下移">↓</button>
             <button type="button" class="btn btn-ghost btn-sm" id="tryonCenter">置中</button>
           </div>
-          <p class="muted">在人台上直接拖曳衣服移動；方向鍵一次 4px。</p>` : '<p class="muted">還沒有換裝圖，先上傳一張。</p>'}
+          <p class="muted">在人台上直接拖曳衣服移動；點一下人台後可用方向鍵微調。</p>
+          ${draft.blob ? '' : (saved(current) ? '<button type="button" class="btn btn-ghost btn-sm" id="tryonRevert">還原到上次儲存的位置</button>' : '')}` : '<p class="muted">還沒有換裝圖，先上傳一張。</p>'}
+          ${p.status === 'hidden' ? '<p class="muted">這件目前是「隱藏」：換裝圖要等商品上架、發布後才會出現在前台。</p>' : ''}
+          <p id="tryonWarn" class="tryon-warn" role="alert"></p>
           <label class="tryon-check"><input type="checkbox" id="tryonOthers" ${showOthers ? 'checked' : ''}> 一起顯示其他已設定的單品（半透明）</label>
           <div class="tryon-body">預覽身形：${M.ORDER.map(k => `
             <button type="button" class="btn btn-sm ${k === previewBody ? 'btn-primary' : 'btn-ghost'}" data-body="${k}">${esc(M.SHAPES[k].zh)}</button>`).join('')}
           </div>
           <div class="form-actions">
             <button id="tryonSave" class="btn btn-primary" ${draft ? '' : 'disabled'}>儲存</button>
-            ${tryon[current] ? '<button id="tryonRemove" class="btn btn-danger btn-sm">移除換裝圖</button>' : ''}
+            ${saved(current) ? '<button id="tryonRemove" class="btn btn-danger btn-sm">移除換裝圖</button>' : ''}
           </div>
           <p id="tryonMsg" class="muted" role="status"></p>
           <p id="tryonErr" class="err" role="alert"></p>
@@ -113,10 +146,10 @@
   }
 
   function select(id) {
-    if (draft && draft.file && !confirm('目前的去背圖還沒儲存，確定換別件？')) return;
+    if (dirty() && !confirm('這件的換裝圖還沒儲存，確定換別件？')) return;
     if (draft && draft.preview) URL.revokeObjectURL(draft.preview);
     current = id;
-    draft = tryon[id] ? { ...tryon[id] } : null;
+    draft = saved(id) ? { ...saved(id) } : null;
     render();
   }
 
@@ -132,7 +165,7 @@
     M.draw(ctx, previewBody, 0, 0, 1);
     // 其他單品：依前台圖層順序疊，目前這件放在自己的圖層位置
     const look = {};
-    const pool = products.map(p => ({ ...p, tryon: p.id === current ? null : tryon[p.id] || null }));
+    const pool = products.map(p => ({ ...p, tryon: p.id === current ? null : saved(p.id) }));
     const cur = products.find(p => p.id === current);
     const curSlot = S.slotOf(cur.category);
     if (showOthers) {
@@ -172,22 +205,30 @@
     const cur = products.find(p => p.id === current);
     draw();
 
-    document.getElementById('tryonFile').onchange = e => {
+    document.getElementById('tryonFile').onchange = async e => {
       const file = e.target.files[0];
       if (!file) return;
       errEl.textContent = '';
-      if (!/^image\/(png|webp)$/.test(file.type)) { errEl.textContent = '請用 PNG 或 WebP（JPG 沒有透明背景）'; return; }
-      if (file.size > 15 * 1024 * 1024) { errEl.textContent = '檔案太大（上限 15MB）'; return; }
+      if (file.size > 25 * 1024 * 1024) { errEl.textContent = '檔案太大（上限 25MB）'; return; }
+      msg.textContent = '處理圖片中…';
+      let prepared;
+      try { prepared = await window.adminData.prepareCutout(file); } catch (err) {
+        msg.textContent = ''; errEl.textContent = err.message || String(err); return;
+      }
       if (draft && draft.preview) URL.revokeObjectURL(draft.preview);
       const d = DEFAULTS[S.slotOf(cur.category)] || DEFAULTS.top;
-      const keep = draft && !draft.file ? draft : null;  // 換圖時沿用原本的位置
-      draft = { file, preview: URL.createObjectURL(file), url: '', x: keep ? keep.x : 300 - d.w / 2, y: keep ? keep.y : d.y, w: keep ? keep.w : d.w };
+      const keep = draft && !draft.blob ? draft : null;  // 換圖時沿用原本的位置
+      draft = { blob: prepared.blob, preview: URL.createObjectURL(prepared.blob), url: '',
+        x: keep ? keep.x : 300 - d.w / 2, y: keep ? keep.y : d.y, w: keep ? keep.w : d.w };
       render();
+      if (!prepared.transparent) document.getElementById('tryonWarn').textContent = '⚠ 這張好像沒有去背（背景不是透明的），前台會看到一整塊方形。建議先去背再上傳。';
     };
     document.getElementById('tryonOthers').onchange = e => { showOthers = e.target.checked; draw(); };
     viewRoot().querySelectorAll('[data-body]').forEach(b => b.onclick = () => { previewBody = b.dataset.body; render(); });
     const removeBtn = document.getElementById('tryonRemove');
     if (removeBtn) removeBtn.onclick = () => save(true);
+    const revertBtn = document.getElementById('tryonRevert');
+    if (revertBtn) revertBtn.onclick = () => { draft = { ...saved(current) }; render(); };
     document.getElementById('tryonSave').onclick = () => save(false);
     if (!draft) return;
 
@@ -243,11 +284,11 @@
     if (remove && !confirm('確定移除這件的換裝圖？前台會改成只顯示實拍小圖。')) return;
     btn.disabled = true;
     try {
-      if (!remove && draft.file) {
+      if (!remove && draft.blob) {
         msg.textContent = '上傳中…';
-        draft.url = await window.adminData.uploadCutout(draft.file, `tryon/${current}-${Date.now()}`);
+        draft.url = await window.adminData.uploadCutout(draft.blob, `tryon/${current}-${Date.now()}`);
         URL.revokeObjectURL(draft.preview);
-        delete draft.file; delete draft.preview;
+        delete draft.blob; delete draft.preview;
       }
       // 存檔前重讀一次，避免蓋掉別的分頁剛存的設定
       const { data: st, error } = await window.sb.from('settings').select('value').eq('key', 'tryon').maybeSingle();
@@ -256,10 +297,12 @@
       if (remove) delete latest[current];
       else latest[current] = { url: draft.url, x: Math.round(draft.x * 10) / 10, y: Math.round(draft.y * 10) / 10, w: Math.round(draft.w * 10) / 10 };
       const clean = S.parseTryon(latest, safeUrl);
-      if (!remove && !clean[current]) throw new Error('位置或大小超出範圍，請拖回人台附近再存');
+      if (!remove && !has(clean, current)) throw new Error(/^[A-Za-z0-9_-]{1,64}$/.test(current)
+        ? '位置或大小超出範圍，請拖回人台附近再存'
+        : '這件商品的代號含特殊字元，無法設定換裝圖（請到「商品」改成英數代號）');
       await window.adminData.saveSettings([{ key: 'tryon', value: JSON.stringify(clean) }]);
       tryon = clean;
-      draft = tryon[current] ? { ...tryon[current] } : null;
+      draft = saved(current) ? { ...saved(current) } : null;
       render();
       document.getElementById('tryonMsg').textContent = remove ? '✓ 已移除，記得按「發布到網站」' : '✓ 已儲存，記得按「發布到網站」';
     } catch (e) {
