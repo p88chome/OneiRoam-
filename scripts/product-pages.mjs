@@ -110,6 +110,7 @@ export function renderProductPage(p) {
           </div>
         </div>
         <a href="select.html" data-zh="選品" data-en="Select Goods">選品</a>
+        <a href="styling.html" data-zh="穿搭實驗室" data-en="Styling Lab">穿搭實驗室</a>
         <a href="index.html#order" data-zh="購物須知" data-en="Shopping Guide">購物須知</a>
         <a href="index.html#about" data-zh="關於夢游" data-en="About OneiRoaM">關於夢游</a>
       </nav>
@@ -147,6 +148,7 @@ export function renderProductPage(p) {
         <a href="index.html#collections" data-zh="其他配件" data-en="Accessories">其他配件</a>
       </div>
       <a href="select.html" data-zh="選品" data-en="Select Goods">選品</a>
+      <a href="styling.html" data-zh="穿搭實驗室" data-en="Styling Lab">穿搭實驗室</a>
       <a href="index.html#order" data-zh="購物須知" data-en="Shopping Guide">購物須知</a>
       <a href="index.html#about" data-zh="關於夢游" data-en="About OneiRoaM">關於夢游</a>
       <a href="member.html" data-zh="會員專區" data-en="My Account">會員專區</a>
@@ -206,6 +208,7 @@ export function renderProductPage(p) {
       <nav class="footer-nav">
         <a href="index.html#collections" data-zh="獨立設計" data-en="Independent Design">獨立設計</a>
         <a href="select.html" data-zh="選品" data-en="Select Goods">選品</a>
+        <a href="styling.html" data-zh="穿搭實驗室" data-en="Styling Lab">穿搭實驗室</a>
         <a href="index.html#order" data-zh="購物須知" data-en="Shopping Guide">購物須知</a>
         <a href="index.html#about" data-zh="關於夢游" data-en="About OneiRoaM">關於夢游</a>
       </nav>

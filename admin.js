@@ -132,6 +132,7 @@ const VIEWS = {
   site: renderSiteSettings,
   texts: () => (window.renderTextsEditor || (() => {}))(),
   visual: () => { setActiveNav('visual'); (window.renderVisualEditor || (() => {}))(); },
+  tryon: () => (window.renderTryonEditor || (() => {}))(),
 };
 document.querySelectorAll('.nav-item').forEach(b => b.onclick = () => (VIEWS[b.dataset.view] || renderDashboard)());
 

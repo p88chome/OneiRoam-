@@ -6,7 +6,9 @@ import { injectBlock } from './inject-block.mjs';
 import { heroImgsHtml, eyebrowHtml, heroDescHtml, applyTheme } from './site-settings.mjs';
 import { renderProductPage } from './product-pages.mjs';
 import { applyTexts, applyLists, extractTexts, parseTexts } from './site-texts.mjs';
-import { createMirror } from './mirror-images.mjs';
+import { createMirror, mirrorPath } from './mirror-images.mjs';
+import { createRequire } from 'node:module';
+const { parseTryon } = createRequire(import.meta.url)('../styling-core.js');
 
 const BASE_URL = process.env.SUPABASE_URL;
 const KEY = process.env.SUPABASE_SERVICE_KEY;
@@ -35,6 +37,7 @@ const texts = parseTexts(settings.texts);
 const textLists = parseTexts(settings.text_lists);
 const withTexts = h => applyTexts(applyLists(h, textLists), texts);
 
+let tryon = {};
 // 圖片改走 Cloudflare：把 Supabase Storage 的圖片下載到 media/ 跟網站一起部署，
 // 客人瀏覽不再吃 Supabase egress。只抓上架中商品的圖與網站設定裡的圖；失敗的保留原網址。
 {
@@ -42,7 +45,11 @@ const withTexts = h => applyTexts(applyLists(h, textLists), texts);
   images = images.filter(i => visible.has(i.product_id));
   const mirror = createMirror({ base: BASE_URL });
   const settingUrls = Object.values(settings).filter(v => typeof v === 'string' && v.includes('/storage/v1/object/public/'));
-  const urlMap = await mirror.mirrorAll([...images.map(i => i.url), ...settingUrls]);
+  // 穿搭實驗室的換裝去背圖（settings.tryon）：只收我們 bucket 的網址、只留上架中商品
+  tryon = Object.fromEntries(Object.entries(parseTryon(settings.tryon, u => mirrorPath(u, BASE_URL) !== null))
+    .filter(([id]) => visible.has(id)));
+  const urlMap = await mirror.mirrorAll([...images.map(i => i.url), ...settingUrls, ...Object.values(tryon).map(t => t.url)]);
+  for (const t of Object.values(tryon)) t.url = urlMap.get(t.url) ?? t.url;
   for (const i of images) i.url = urlMap.get(i.url) ?? i.url;
   for (const [k, v] of Object.entries(settings)) if (urlMap.has(v)) settings[k] = urlMap.get(v);
   const { mirrored, failed, bytes } = mirror.stats;
@@ -161,6 +168,19 @@ try {
 } catch (err) {
   console.warn(`member.html not updated: ${err.message}`);
 }
+
+// 穿搭實驗室：主題換色＋商品清單（styling.js 讀 data/styling.json；圖片已鏡像到同網域，畫布存圖不會被 CORS 擋）
+try {
+  const stylingPage = await readFile('styling.html', 'utf8');
+  await writeFile('styling.html', applyTheme(withTexts(stylingPage), settings.theme));
+} catch (err) {
+  console.warn(`styling.html not updated: ${err.message}`);
+}
+await writeFile('data/styling.json', JSON.stringify(normalized.map(p => ({
+  id: p.id, category: p.category, status: p.status, price: p.price, full_price: p.full_price,
+  name_zh: p.name_zh, name_en: p.name_en, images: p.images, sizes: p.sizes, max_qty: p.max_qty,
+  tryon: tryon[p.id] || null,
+}))));
 
 // 商品獨立頁：每件商品各一頁（SEO／IG／LINE 可直連單品）
 let pageCount = 0;

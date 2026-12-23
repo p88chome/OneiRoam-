@@ -15,7 +15,8 @@ export function mirrorPath(url, base, bucket = 'product-images') {
   if (typeof url !== 'string' || !base) return null;
   const prefix = `${base.replace(/\/+$/, '')}/storage/v1/object/public/${bucket}/`;
   if (!url.startsWith(prefix)) return null;
-  const rel = decodeURIComponent(url.slice(prefix.length).split(/[?#]/)[0]);
+  let rel;
+  try { rel = decodeURIComponent(url.slice(prefix.length).split(/[?#]/)[0]); } catch { return null; }  // 壞掉的 % 編碼不能讓整個發布失敗
   if (!SAFE_PATH.test(rel) || rel.split('/').includes('..') || !IMAGE_EXT.test(rel)) return null;
   return rel;
 }

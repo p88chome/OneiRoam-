@@ -55,6 +55,47 @@ window.adminData = {
     const { data: pub } = window.sb.storage.from('product-images').getPublicUrl(path);
     return pub.publicUrl;
   },
+  // 換裝去背圖：先在瀏覽器處理（縮到 ≤1600px、裁掉透明邊、檢查有沒有去背），回傳 { blob, type, transparent }
+  // 一律重新編碼（WebP，不支援就 PNG）→ 不會把超大像素的原檔丟給客人的手機
+  async prepareCutout(file) {
+    if (!/^image\/(png|webp)$/.test(file && file.type)) throw new Error('去背圖只接受 PNG / WebP（JPG 沒有透明背景）');
+    if (typeof createImageBitmap !== 'function') throw new Error('這個瀏覽器不支援，請改用電腦版 Chrome / Safari');
+    const bmp = await createImageBitmap(file);
+    if (bmp.width * bmp.height > 40e6) { if (bmp.close) bmp.close(); throw new Error('圖片像素太大（上限 4000 萬像素）'); }
+    const { w, h } = fitSize(bmp.width, bmp.height, 1600, 1600);
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const g = c.getContext('2d');
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(bmp, 0, 0, w, h);
+    if (bmp.close) bmp.close();
+    // 找不透明範圍（alpha > 8）→ 裁掉四周透明邊，拖曳框才會貼著衣服
+    const data = g.getImageData(0, 0, w, h).data;
+    let x0 = w, y0 = h, x1 = -1, y1 = -1, clear = 0;
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const a = data[(y * w + x) * 4 + 3];
+        if (a > 8) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } else clear++;
+      }
+    }
+    if (x1 < 0) throw new Error('整張圖都是透明的');
+    const transparent = clear / (w * h) > 0.05;  // 透明像素太少 → 多半沒去背
+    const out = document.createElement('canvas');
+    out.width = x1 - x0 + 1; out.height = y1 - y0 + 1;
+    out.getContext('2d').drawImage(c, x0, y0, out.width, out.height, 0, 0, out.width, out.height);
+    let blob = await toBlob(out, 'image/webp', 0.9);
+    if (!blob || blob.type !== 'image/webp') blob = await toBlob(out, 'image/png');
+    if (!blob) throw new Error('圖片處理失敗');
+    return { blob, type: blob.type, transparent };
+  },
+  async uploadCutout(blob, pathNoExt) {
+    const ext = IMAGE_EXT[blob && blob.type];
+    if (ext !== 'png' && ext !== 'webp') throw new Error('去背圖只接受 PNG / WebP');
+    const path = `${pathNoExt}.${ext}`;
+    const up = await window.sb.storage.from('product-images').upload(path, blob, { upsert: true, contentType: blob.type });
+    if (up.error) throw up.error;
+    return window.sb.storage.from('product-images').getPublicUrl(path).data.publicUrl;
+  },
   async uploadImage(file, key) {
     return window.adminData.uploadCompressed(file, `site/${key}-${Date.now()}`);
   },
