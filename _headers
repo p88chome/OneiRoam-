@@ -25,9 +25,24 @@
 
 /admin.html
   X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
 
 /admin
   X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+
+# 會員、付款結果頁不要被 CDN/瀏覽器快取
+/member
+  Cache-Control: no-store
+
+/member.html
+  Cache-Control: no-store
+
+/order-result
+  Cache-Control: no-store
+
+/order-result.html
+  Cache-Control: no-store
 
 # 鏡像的商品圖：檔名含上傳時間戳，內容不會變 → 長快取
 /media/*

@@ -1,12 +1,8 @@
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { buildEncryptInfo, buildHashInfo } from '../_shared/payuni-crypto.mjs';
 import { computePricing } from '../_shared/pricing.mjs';
+import { corsHeaders } from '../_shared/cors.mjs';
 
-const cors = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, content-type',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-};
 const UPP = (env: string) => env === 'prod'
   ? 'https://api.payuni.com.tw/api/upp'
   : 'https://sandbox-api.payuni.com.tw/api/upp';
@@ -31,6 +27,7 @@ function pickReturnBase(origin: string, fallback: string): string {
 }
 
 Deno.serve(async (req) => {
+  const cors = corsHeaders(req, 'authorization, content-type');
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   const json = (o: unknown, status = 200) =>
     new Response(JSON.stringify(o), { status, headers: { ...cors, 'Content-Type': 'application/json' } });

@@ -96,7 +96,18 @@
 仍待辦：
 - 付款回傳頁可被重送給別人看（真網域釣魚）：建單時設短效 cookie，worker 比對後才顯示帳號
 - Supabase Auth 關 email 註冊、admin 開 MFA（Dashboard）
-- CSP `connect-src https://*.supabase.co` 改成指定專案網域
 - `customer_profiles` 欄位長度 CHECK
 - Cloudflare WAF：`POST /order-result.html` rate limit
 - PAYUNi 對非 200 回應的重送策略、取號是否送 notify：待 sandbox 確認
+
+## 4. 2026-12-24 複查（3 個 agent：後端白箱、前端白箱、正式站唯讀黑箱）
+
+無 Critical / High / Medium。修正：
+- 0022：`claim_guest_orders` 只認 Google identity 的 `email_verified`，不再依賴 Dashboard「Confirm email」設定
+- CSP：admin / member / order 的 `connect-src` 鎖定專案網域；admin 加 `form-action 'self'`；admin-preview 移除 meta 裡無效的 `frame-ancestors`
+- `_headers`：admin、member、order-result `Cache-Control: no-store`
+- Edge functions：create-order、trigger-deploy CORS 只回自家網域（`_shared/cors.mjs`）；payuni-notify 非 POST 回 405
+
+仍待辦：
+- 訪客打錯 Email → 該 Email 真正主人登入後會看到那筆訂單（設計取捨，未改）
+- admin CSP 拿掉 `style-src 'unsafe-inline'`（需先把 admin 的 style="" 移到 class）
