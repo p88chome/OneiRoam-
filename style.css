@@ -1449,3 +1449,6 @@ button { cursor: pointer; }
   from { opacity: 0; transform: translateY(12px); }
   to   { opacity: 1; transform: translateY(0); }
 }
+
+/* 穿搭實驗室：正式站先隱藏入口（cart.js 在 staging／本機加 html.lab-on） */
+html:not(.lab-on) a[href="styling.html"] { display: none !important; }
