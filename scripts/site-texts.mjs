@@ -90,13 +90,13 @@ const SHARED_GROUPS = {
   footer: '頁尾', modalGallery: '商品彈窗',
 };
 const INDEX_GROUPS = {
-  hero: '首頁大圖', collections: '獨立設計區', select: '選品區', lookbook: 'Lookbook',
+  hero: '首頁大圖', collections: '獨立設計區', select: '選品區',
   order: '購物須知', about: '關於夢游',
 };
 const PAGE_GROUPS = { 'select.html': '選品頁', 'order.html': '結帳頁', 'member.html': '會員頁' };
 
 export const GROUP_ORDER = [
-  '頁首／選單', '首頁大圖', '獨立設計區', '選品區', 'Lookbook', '購物須知', '關於夢游',
+  '頁首／選單', '首頁大圖', '獨立設計區', '選品區', '購物須知', '關於夢游',
   '商品彈窗', '選品頁', '結帳頁', '會員頁', '頁尾',
 ];
 

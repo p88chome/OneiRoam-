@@ -17,7 +17,7 @@ test('preview-region: each key maps to its real index.html selector', () => {
 test('preview-region: renders each region from draft settings', () => {
   assert.match(renderRegion('hero_eyebrow', { hero_eyebrow_zh: '手作限量' }), /data-zh="手作限量"/);
   assert.match(renderRegion('hero_desc', { hero_desc_zh: '一句詩' }), /data-zh="一句詩"/);
-  assert.match(renderRegion('hero_img', { hero_focus_1: '60' }), /object-position:center 60%/);
+  assert.match(renderRegion('hero_img', { hero_focus_1: '60' }), /data-focus="60"/);
 });
 
 test('preview-region: render output element matches its selector class', () => {

@@ -366,7 +366,7 @@ button { cursor: pointer; }
   width: 100%;
   height: 100%;
   object-fit: cover;
-  /* 對焦人物上半身；實際焦點由 inline style object-position 覆寫 */
+  /* 對焦人物上半身；實際焦點由 script.js 依 data-focus 覆寫 */
   object-position: center 35%;
 }
 
@@ -797,56 +797,6 @@ button { cursor: pointer; }
 .product-card.is-sold-out .product-price { color: var(--text-mid); text-decoration: line-through; }
 
 /* =============================================
-   LOOKBOOK
-   ============================================= */
-#lookbook {
-  padding: 8rem 0 0;
-  background: var(--ivory);
-}
-
-.lookbook-scroll {
-  margin-top: 2.5rem;
-  overflow-x: auto;
-  overflow-y: visible;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-  cursor: grab;
-  user-select: none;
-  -webkit-user-select: none;
-}
-.lookbook-scroll::-webkit-scrollbar { display: none; }
-.lookbook-scroll.grabbing { cursor: grabbing; }
-
-.lookbook-track {
-  display: flex;
-  align-items: flex-end;
-  gap: 1.2rem;
-  padding: 0 2rem 4rem;
-  width: max-content;
-}
-
-.lookbook-item {
-  flex-shrink: 0;
-  width: 320px;
-  height: 420px;
-  overflow: hidden;
-  background: linear-gradient(135deg, var(--blush), var(--lilac));
-}
-.lookbook-item.tall {
-  height: 500px;
-  margin-bottom: -80px;
-}
-.lookbook-item img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center top;
-  transition: transform 0.6s ease;
-  pointer-events: none;
-}
-.lookbook-item:hover img { transform: scale(1.04); }
-
-/* =============================================
    HOW TO ORDER
    ============================================= */
 #order {
@@ -1033,7 +983,7 @@ button { cursor: pointer; }
 
 @media (max-width: 640px) {
   .container { padding: 0 1.25rem; }
-  #about, #collections, #select, #lookbook, #order { padding: 5rem 0; }
+  #about, #collections, #select, #order { padding: 5rem 0; }
 
   .product-grid {
     grid-template-columns: repeat(2, 1fr);
@@ -1042,8 +992,6 @@ button { cursor: pointer; }
   .product-info h3 { font-size: 0.95rem; }
   .product-info p  { font-size: 0.7rem; }
 
-  .lookbook-item { width: 260px; height: 340px; }
-  .lookbook-item.tall { height: 400px; }
 
   .contact-block { padding: 2.5rem 1.5rem; }
   .order-notes { padding: 1.75rem 1.4rem; margin-bottom: 3.5rem; }
@@ -1495,3 +1443,9 @@ button { cursor: pointer; }
 .legal-body strong { color: var(--text-dark); font-weight: 500; }
 .legal-body a { color: var(--text-dark); text-decoration: underline; text-underline-offset: 3px; }
 .legal-updated { font-size: .78rem; color: var(--text-light); }
+
+/* 篩選商品時卡片淡入（script.js 用）*/
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}

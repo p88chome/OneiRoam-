@@ -5,7 +5,7 @@
 // 按「發布到網站」才會套到頁面上。依賴 admin.js 的 esc / viewRoot / setActiveNav / friendlyErr。
 (() => {
   const GROUP_ORDER = [
-    '頁首／選單', '首頁大圖', '獨立設計區', '選品區', 'Lookbook', '購物須知', '關於夢游',
+    '頁首／選單', '首頁大圖', '獨立設計區', '選品區', '購物須知', '關於夢游',
     '商品彈窗', '選品頁', '結帳頁', '會員頁', '頁尾',
   ];
   const OPEN_BY_DEFAULT = new Set(['購物須知', '關於夢游']);
