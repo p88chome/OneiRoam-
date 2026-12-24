@@ -11,7 +11,7 @@ test('THEMES: 四組預設配色', () => {
 test('heroImgsHtml: 預設單圖與焦點', () => {
   const html = heroImgsHtml({});
   assert.match(html, /src="images\/hero\.jpg"[^>]*h-img-1/);
-  assert.match(html, /object-position:center 35%/);
+  assert.match(html, /data-focus="35"/);
   // 單圖：不應再有第二張輪換圖
   assert.doesNotMatch(html, /h-img-2/);
 });
@@ -21,13 +21,13 @@ test('heroImgsHtml: 自訂圖與焦點、跳脫網址', () => {
     hero_img_1: 'https://x.supabase.co/a"b.jpg', hero_focus_1: '40',
   });
   assert.match(html, /src="https:\/\/x\.supabase\.co\/a&quot;b\.jpg"/);
-  assert.match(html, /object-position:center 40%/);
+  assert.match(html, /data-focus="40"/);
 });
 
 test('heroImgsHtml: 焦點非數字 → 25', () => {
   const html = heroImgsHtml({ hero_focus_1: 'abc' });
-  const m = html.match(/object-position:center (\d+)%/g);
-  assert.deepStrictEqual(m, ['object-position:center 25%']);
+  const m = html.match(/data-focus="(\d+)"/g);
+  assert.deepStrictEqual(m, ['data-focus="25"']);
 });
 
 test('announceHtml: 自訂文字、en 空白 fallback zh', () => {

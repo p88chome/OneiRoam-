@@ -13,7 +13,7 @@ test('preview-render: THEMES matches four presets', () => {
 });
 
 test('preview-render: hero/announce/eyebrow/desc render defaults', () => {
-  assert.match(heroImgsHtml({}), /object-position:center 35%/);
+  assert.match(heroImgsHtml({}), /data-focus="35"/);
   assert.match(announceHtml({}), /現正接受預購/);
   assert.match(eyebrowHtml({}), /class="hero-eyebrow"/);
   assert.match(heroDescHtml({}), /class="hero-desc"/);

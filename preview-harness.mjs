@@ -11,6 +11,14 @@ function patchRegion(key) {
   const el = document.querySelector(REGION_SELECTORS[key]);
   const html = renderRegion(key, settings);
   if (el && html != null) el.outerHTML = html;
+  applyFocus();
+}
+// 大圖焦點（同 script.js：CSP 擋 style 屬性，用 JS 設）
+function applyFocus() {
+  document.querySelectorAll('img[data-focus]').forEach(img => {
+    const n = parseInt(img.dataset.focus, 10);
+    if (n >= 0 && n <= 100) img.style.objectPosition = `center ${n}%`;
+  });
 }
 function paint() { REGION_KEYS.forEach(patchRegion); }
 
@@ -74,6 +82,7 @@ async function boot() {
     const doc = new DOMParser().parseFromString(html, 'text/html');
     document.body.innerHTML = doc.body.innerHTML;
     document.body.classList.add('ve-preview-body');
+    applyFocus();
   } catch (e) {
     const p = document.createElement('p');
     p.style.padding = '2rem';

@@ -145,14 +145,11 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  const styleEl = document.createElement('style');
-  styleEl.textContent = `
-    @keyframes cardIn {
-      from { opacity: 0; transform: translateY(12px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-  `;
-  document.head.appendChild(styleEl);
+  // 首頁大圖焦點：CSP 不允許 style 屬性，改由 JS 設定（後台「網站設定」的焦點 %）
+  document.querySelectorAll('img[data-focus]').forEach(img => {
+    const n = parseInt(img.dataset.focus, 10);
+    if (n >= 0 && n <= 100) img.style.objectPosition = `center ${n}%`;
+  });
 
 
   /* ------------------------------------------
@@ -312,34 +309,6 @@ document.addEventListener('DOMContentLoaded', () => {
     step.dataset.delay = String(i * 100);
     observer.observe(step);
   });
-  document.querySelectorAll('.lookbook-item').forEach((item, i) => {
-    item.classList.add('fade-up');
-    item.dataset.delay = String(i * 60);
-    observer.observe(item);
-  });
-
-
-  /* ------------------------------------------
-     LOOKBOOK DRAG SCROLL
-     ------------------------------------------ */
-  const lookbook    = document.getElementById('lookbookScroll');
-  if (lookbook) {
-    let isDragging    = false;
-    let dragStartX    = 0;
-    let scrollStart   = 0;
-
-    lookbook.addEventListener('mousedown', e => {
-      isDragging = true; dragStartX = e.pageX - lookbook.offsetLeft;
-      scrollStart = lookbook.scrollLeft; lookbook.classList.add('grabbing');
-    });
-    lookbook.addEventListener('mouseleave', () => { isDragging = false; lookbook.classList.remove('grabbing'); });
-    lookbook.addEventListener('mouseup',    () => { isDragging = false; lookbook.classList.remove('grabbing'); });
-    lookbook.addEventListener('mousemove', e => {
-      if (!isDragging) return;
-      e.preventDefault();
-      lookbook.scrollLeft = scrollStart - (e.pageX - lookbook.offsetLeft - dragStartX) * 1.4;
-    });
-  }
 
 
 });
