@@ -1,3 +1,14 @@
+// 穿搭實驗室還在準備（試穿圖未齊）：正式站隱藏入口、直接打網址導回首頁；staging／本機照常。
+// 上線時刪掉這段和 style.css 的 .lab-on 規則即可。
+(function () {
+  if (typeof location === 'undefined') return;  // node 測試環境
+  if (!/^(www\.)?oneiroam\.com$/.test(location.hostname)) {
+    document.documentElement.classList.add('lab-on');
+  } else if (/^\/styling(\.html)?$/.test(location.pathname)) {
+    location.replace('/');
+  }
+})();
+
 (function (global) {
   const KEY = 'oneiRoamCart';
 
