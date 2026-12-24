@@ -79,7 +79,7 @@
 /* 提示（加入購物車、復原…） */
 .look-toast {
   position: fixed; left: 50%; bottom: 1.5rem; z-index: 3100; transform: translate(-50%, 1rem);
-  display: flex; align-items: center; gap: .9rem; max-width: calc(100vw - 32px);
+  display: flex; align-items: center; gap: .9rem; width: max-content; max-width: calc(100vw - 32px);
   padding: .7rem 1.1rem; border-radius: 999px; background: var(--text-dark); color: var(--ivory);
   font-size: .85rem; box-shadow: 0 10px 30px rgba(42, 34, 32, .2);
   opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s;
