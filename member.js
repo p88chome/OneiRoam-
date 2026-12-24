@@ -153,16 +153,13 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('mEmail').textContent = session.user.email || '';
     // 沒登入時下的單（Email 與本帳號已驗證 Email 相同）掛到本帳號；失敗不影響顯示
     try { await sbClient.rpc('claim_guest_orders'); } catch { /* 0019 未套用 */ }
+    // my_orders() 只回顯示用欄位（不含姓名、電話、備註等），只看自己的
     const [{ data: os }, { data: profile }] = await Promise.all([
-      sbClient.from('orders')
-        .select('order_no, created_at, payment_status, fulfillment_status, amount_type, total, pay_amount, order_items(name, size, qty, price)')
-        // RLS 已限制，只是把「只看自己的」寫明（admin 帳號開這頁也不會看到全店訂單）
-        .eq('user_id', session.user.id)
-        .order('created_at', { ascending: false }),
+      sbClient.rpc('my_orders'),
       sbClient.from('customer_profiles').select('*')
         .eq('user_id', session.user.id).maybeSingle(),
     ]);
-    orders = os || [];
+    orders = Array.isArray(os) ? os : [];
     renderOrders();
     const form = document.getElementById('profileForm');
     for (const k of ['name', 'phone', 'social', 'email'])
