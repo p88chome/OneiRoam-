@@ -165,7 +165,7 @@ async function renderDashboard() {
       ${st.lowStockList.length ? `<table class="data-table">
         <thead><tr><th>商品</th><th>尺寸</th><th>庫存</th></tr></thead>
         <tbody>${st.lowStockList.map(r => `<tr><td>${esc(r.name)}</td><td>${esc(r.size)}</td><td>${esc(r.stock)}</td></tr>`).join('')}</tbody>
-      </table>` : `<p class="muted" style="padding:1rem">庫存充足 ✓</p>`}
+      </table>` : `<p class="muted empty-note">庫存充足 ✓</p>`}
     </div>
     <div class="view-head"><h3>即將推出</h3></div>
     <div class="stat-grid">
@@ -174,7 +174,7 @@ async function renderDashboard() {
       <div class="stat-card soon"><span class="stat-num">—</span><span class="stat-label">營收</span></div>
       <div class="stat-card soon"><span class="stat-num">—</span><span class="stat-label">流量</span></div>
     </div>
-    <div class="form-actions" style="border:none">
+    <div class="form-actions no-border">
       <button id="dashNew" class="btn btn-primary">＋ 新增商品</button>
       <button id="dashPublish" class="btn btn-accent">發布到網站</button>
     </div>`;
@@ -241,7 +241,7 @@ async function renderOrders() {
               ? `<button class="btn btn-sm" data-ship="${esc(o.id)}">標記已出貨</button>` : ''}
               ${orderActionHtml(o)}</td>
           </tr>
-          <tr data-detail-row="${esc(o.id)}" style="display:none">
+          <tr data-detail-row="${esc(o.id)}" hidden>
             <td colspan="7" class="order-detail">
               ${o.needs_review ? `<p class="review-note">⚠ 系統標記需要人工核對（金額不符、庫存不足、折扣碼超量，或失敗／失效後才收到付款）。
                 請到 PAYUNi 後台確認款項與庫存，處理完按
@@ -269,7 +269,7 @@ async function renderOrders() {
   if (clr) clr.onclick = () => { orderRange.from = orderRange.to = ''; renderOrders(); };
   viewRoot().querySelectorAll('[data-detail]').forEach(b => b.onclick = () => {
     const row = viewRoot().querySelector(`[data-detail-row="${b.dataset.detail}"]`);
-    row.style.display = row.style.display === 'none' ? '' : 'none';
+    row.hidden = !row.hidden;
   });
   viewRoot().querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
     if (!confirm(`確定刪除訂單 ${b.dataset.no}？
@@ -321,7 +321,7 @@ async function renderDiscounts() {
     <div class="card form-card">
       <div class="form-grid">
         <label class="field"><span>代碼（客人輸入，大寫英數）</span>
-          <input id="dc_code" style="text-transform:uppercase" maxlength="30" placeholder="例：WELCOME10"></label>
+          <input id="dc_code" class="upper" maxlength="30" placeholder="例：WELCOME10"></label>
         <label class="field"><span>折扣％（跟固定折抵擇一）</span>
           <input id="dc_percent" type="number" min="1" max="100" placeholder="例：10"></label>
         <label class="field"><span>固定折抵 NT$（跟折扣％擇一）</span>
@@ -515,7 +515,7 @@ async function renderSiteSettings() {
         ${THEME_OPTIONS.map(([v, label, sw]) => `
           <label class="theme-opt">
             <input type="radio" name="s_theme" value="${v}" ${v === theme ? 'checked' : ''}>
-            <span class="swatches">${sw.map(c => `<i style="background:${c}"></i>`).join('')}</span>
+            <span class="swatches">${sw.map(c => `<i data-c="${c}"></i>`).join('')}</span>
             <span>${label}</span>
           </label>`).join('')}
       </div>
@@ -531,6 +531,10 @@ async function renderSiteSettings() {
         <span id="siteErr" class="err" role="alert"></span>
       </div>
     </div>`;
+  // CSP 不允許 style=""：色票用 CSSOM 上色
+  viewRoot().querySelectorAll('.swatches i[data-c]').forEach(i => {
+    if (/^#[0-9A-Fa-f]{6}$/.test(i.dataset.c)) i.style.background = i.dataset.c;
+  });
   document.getElementById('siteSaveBtn').onclick = saveSiteSettings;
 }
 

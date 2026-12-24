@@ -110,4 +110,4 @@
 
 仍待辦：
 - 訪客打錯 Email → 該 Email 真正主人登入後會看到那筆訂單（設計取捨，未改）
-- admin CSP 拿掉 `style-src 'unsafe-inline'`（需先把 admin 的 style="" 移到 class）
+- ~~admin CSP 拿掉 `style-src 'unsafe-inline'`~~ ✅ 2026-12-24（style="" 改 class / hidden / CSSOM）

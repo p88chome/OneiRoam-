@@ -74,7 +74,7 @@
           <span id="ve_msg" class="muted" role="status"></span>
           <span id="ve_err" class="err" role="alert"></span>
         </div>
-        <p class="muted" style="margin-top:1rem">＊點左邊商品卡的文字可編輯該商品</p>
+        <p class="muted ve-hint">＊點左邊商品卡的文字可編輯該商品</p>
       </div>`;
   }
 
