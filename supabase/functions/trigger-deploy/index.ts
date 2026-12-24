@@ -1,16 +1,12 @@
 import { createClient } from 'jsr:@supabase/supabase-js@2';
+import { corsHeaders } from '../_shared/cors.mjs';
 
 // Server-side deploy-hook proxy. The browser must never POST api.cloudflare.com
 // directly (CORS + hook secrecy): the admin panel calls this function instead.
 // Two gates: platform JWT verification (deployed WITHOUT --no-verify-jwt) plus a
 // real auth.getUser() check — the anon key alone must NOT be able to trigger builds.
-const cors = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, content-type, apikey',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-};
-
 Deno.serve(async (req) => {
+  const cors = corsHeaders(req, 'authorization, content-type, apikey');
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   const json = (o: unknown, status = 200) =>
     new Response(JSON.stringify(o), { status, headers: { ...cors, 'Content-Type': 'application/json' } });

@@ -52,6 +52,8 @@ function isFailed(inner: Record<string, string>): boolean {
 }
 
 Deno.serve(async (req) => {
+  // PAYUNi 只會 POST；其他方法（掃描、preflight）直接 405，不要回 500 弄髒錯誤紀錄
+  if (req.method !== 'POST') return new Response('method not allowed', { status: 405, headers: { Allow: 'POST' } });
   try {
     const hashKey = Deno.env.get('PAYUNI_HASH_KEY')!;
     const hashIV = Deno.env.get('PAYUNI_HASH_IV')!;
