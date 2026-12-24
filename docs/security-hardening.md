@@ -109,5 +109,5 @@
 - Edge functions：create-order、trigger-deploy CORS 只回自家網域（`_shared/cors.mjs`）；payuni-notify 非 POST 回 405
 
 仍待辦：
-- 訪客打錯 Email → 該 Email 真正主人登入後會看到那筆訂單（設計取捨，未改）
+- ~~訪客打錯 Email → 該 Email 主人可讀到個資~~ ✅ 0023：會員改走 `my_orders()`，只回編號／日期／狀態／金額／商品（PAYUNi 付款通知信仍寄到填的 Email，非本站可控）
 - ~~admin CSP 拿掉 `style-src 'unsafe-inline'`~~ ✅ 2026-12-24（style="" 改 class / hidden / CSSOM）
