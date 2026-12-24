@@ -254,6 +254,16 @@ input[type=file] { padding: .45rem; background: #fcfbfd; }
 .tryon-warn:empty { display: none; }
 .tryon-controls input[type="range"], .tryon-check input { accent-color: var(--accent); }
 .tryon-nudge .btn { min-width: 44px; min-height: 44px; }
+/* 橡皮擦 */
+.tryon-erase-tools { display: flex; flex-wrap: wrap; gap: .6rem 1.2rem; align-items: center; margin: .8rem 0; }
+.tryon-erase-size { min-width: 200px; margin: 0; }
+.tryon-erase-size input { accent-color: var(--accent); }
+.tryon-erase-tools .btn { min-height: 40px; }
+.tryon-erase-stage { border: 1px solid var(--line); border-radius: 10px; padding: 1rem; display: flex; justify-content: center; overflow: auto; max-height: 72vh; }
+.tryon-erase-stage.bg-checker { background: repeating-conic-gradient(#e9e4ee 0 25%, #fff 0 50%) 0 0 / 24px 24px; }
+.tryon-erase-stage.bg-form { background: #DDD1C6; }
+.tryon-erase-stage.bg-dark { background: #2A2220; }
+#tryonErase { max-width: 100%; max-height: calc(72vh - 2rem); height: auto; touch-action: none; cursor: none; }
 .tryon-wrap { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 1rem; align-items: start; }
 .tryon-list { display: flex; flex-direction: column; gap: .4rem; max-height: 75vh; overflow-y: auto; padding: .6rem; }
 .tryon-pick { display: flex; align-items: center; gap: .6rem; padding: .45rem; border: 1px solid transparent; border-radius: 10px; background: none; cursor: pointer; text-align: left; font: inherit; font-size: .85rem; }

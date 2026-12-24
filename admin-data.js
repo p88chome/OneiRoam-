@@ -88,6 +88,13 @@ window.adminData = {
     if (!blob) throw new Error('圖片處理失敗');
     return { blob, type: blob.type, transparent };
   },
+  // 橡皮擦改過的畫布 → WebP（不支援就 PNG）
+  async encodeCutout(canvas) {
+    let blob = await toBlob(canvas, 'image/webp', 0.9);
+    if (!blob || blob.type !== 'image/webp') blob = await toBlob(canvas, 'image/png');
+    if (!blob) throw new Error('圖片處理失敗');
+    return blob;
+  },
   async uploadCutout(blob, pathNoExt) {
     const ext = IMAGE_EXT[blob && blob.type];
     if (ext !== 'png' && ext !== 'webp') throw new Error('去背圖只接受 PNG / WebP');
